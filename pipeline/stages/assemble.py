@@ -22,6 +22,10 @@ from ..common.types import Storyboard
 
 console = Console()
 
+VOICE_LUFS = -16.0   # narration reference loudness
+MUSIC_VOLUME = 0.2   # background score amplitude relative to the narration (0.2 = 20%, about -14 dB)
+FINAL_LUFS = -14.0   # delivery loudness
+
 RATIOS = {"9:16": (1080, 1920), "16:9": (1920, 1080)}
 
 
@@ -152,6 +156,27 @@ def _build_score(sb: Storyboard, tmp: Path, total_dur: float) -> Optional[Path]:
     return out
 
 
+def _measure_lufs(src: Path) -> float:
+    """Integrated loudness (LUFS) of an audio file."""
+    p = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(src), "-af", "loudnorm=print_format=json",
+                        "-f", "null", "-"], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    err = p.stderr
+    try:
+        val = float(json.loads(err[err.rindex("{"): err.rindex("}") + 1])["input_i"])
+    except (ValueError, KeyError):
+        return -70.0
+    return val if val > -70 else -70.0
+
+
+def _gain_to(src: Path, out: Path, target_lufs: float, limit: bool = True):
+    """Apply one constant gain so `src` lands at `target_lufs` (keeps dynamics intact)."""
+    gain = target_lufs - _measure_lufs(src)
+    af = f"volume={gain:.2f}dB"
+    if limit:
+        af += ",alimiter=limit=0.89:level=disabled"  # catch peaks instead of clipping (~-1 dBTP)
+    _run(["ffmpeg", "-y", "-i", str(src), "-af", af, "-ar", "44100", "-ac", "2", str(out)])
+
+
 def _write_srt(shots, path: Path):
     def fmt(t):
         h = int(t // 3600); m = int((t % 3600) // 60); s = int(t % 60); ms = int((t - int(t)) * 1000)
@@ -174,7 +199,12 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
     FINAL_DIR.mkdir(parents=True, exist_ok=True)
     total_dur = sum(max(s.duration_sec, _audio_duration(NARRATION_DIR / f"{s.id}.wav")) for s in sb.shots) + sb.end_card.duration_sec
 
-    h = hash_inputs({"storyboard": sb.model_dump(), "ratios": list(RATIOS.keys())})
+    def _stamp(p: Path):
+        return [p.name, p.stat().st_size, int(p.stat().st_mtime)] if p.exists() else None
+    inputs = [_stamp(d / f"{s.id}{ext}") for s in sb.shots
+              for d, ext in ((SHOTS_DIR, ".mp4"), (KEYFRAMES_DIR, ".png"), (NARRATION_DIR, ".wav"))]
+    inputs.append(_stamp(MUSIC_DIR / "score.wav"))
+    h = hash_inputs({"storyboard": sb.model_dump(), "ratios": list(RATIOS.keys()), "inputs": inputs})
     # We produce two files; cache check on a marker
     marker = FINAL_DIR / "assemble.done"
     if (not force) and marker.exists() and marker.read_text() == h:
@@ -216,16 +246,20 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
 
         # 3. mix with ducking + loudnorm
         mixed = tmp / "mixed.wav"
+        narr_n = tmp / "narration_norm.wav"
+        _gain_to(narration, narr_n, VOICE_LUFS)
         if score is not None:
-            fc = ("[1:a][0:a]sidechaincompress=threshold=0.02:ratio=6:attack=300:release=1500[ducked];"
-                  "[0:a][ducked]amix=inputs=2:duration=first:dropout_transition=0:weights=1 0.3[mix];"
-                  "[mix]loudnorm=I=-14:TP=-1:LRA=11[out]")
-            cmd = ["ffmpeg", "-y", "-i", str(narration), "-i", str(score),
-                   "-filter_complex", fc, "-map", "[out]", str(mixed)]
+            import math
+            score_n = tmp / "score_norm.wav"
+            _gain_to(score, score_n, VOICE_LUFS + 20 * math.log10(MUSIC_VOLUME))
+            premix = tmp / "premix.wav"
+            fc = ("[1:a][0:a]sidechaincompress=threshold=0.02:ratio=4:attack=300:release=1500[ducked];"
+                  "[0:a][ducked]amix=inputs=2:duration=first:dropout_transition=0[out]")
+            _run(["ffmpeg", "-y", "-i", str(narr_n), "-i", str(score_n),
+                  "-filter_complex", fc, "-map", "[out]", str(premix)])
         else:
-            cmd = ["ffmpeg", "-y", "-i", str(narration),
-                   "-af", "loudnorm=I=-14:TP=-1:LRA=11", str(mixed)]
-        _run(cmd)
+            premix = narr_n
+        _gain_to(premix, mixed, FINAL_LUFS)
 
         # 4. subtitles
         srt = FINAL_DIR / "subtitles.srt"

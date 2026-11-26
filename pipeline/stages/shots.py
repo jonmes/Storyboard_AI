@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import time
 from pathlib import Path
 from typing import Optional
@@ -14,6 +15,11 @@ from ..common.schema import load_and_validate
 from ..common.types import Storyboard
 
 console = Console()
+
+
+def _file_digest(path: Path) -> str:
+    """Content hash of the keyframe, so a regenerated image invalidates its clip."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
 def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None, force: bool = False):
@@ -31,7 +37,7 @@ def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None, force: b
         out = SHOTS_DIR / f"{shot.id}.mp4"
         dur = shot.duration_sec
         params = {"backend": backend.name, "motion": shot.video_prompt, "duration": dur}
-        h = hash_inputs({"keyframe": str(kf), "motion": shot.video_prompt, "duration": dur,
+        h = hash_inputs({"keyframe": _file_digest(kf), "motion": shot.video_prompt, "duration": dur,
                         "ken_burns": shot.ken_burns.model_dump() if hasattr(shot.ken_burns, "model_dump") else shot.ken_burns,
                         "backend": backend.name})
         if (not force) and is_cached(out, h):

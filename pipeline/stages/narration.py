@@ -174,6 +174,13 @@ def _gtts_to_wav(text: str, out_wav: Path):
         mp3.unlink()
 
 
+def _publish(src: Path, canonical: Path) -> None:
+    """Make <shot>.wav (what assembly reads) match the current line's cached audio."""
+    if canonical.exists() and canonical.read_bytes() == src.read_bytes():
+        return
+    shutil.copyfile(src, canonical)
+
+
 def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None,
         force: bool = False, tts_provider: Optional[str] = None):
     global MODEL_GEMINI_FLASH
@@ -196,25 +203,31 @@ def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None,
         style = default_style
         success = False
 
-        for provider in chain:
-            model_label = _provider_model(provider)
-            cache_key = hash_inputs({
+        canonical = NARRATION_DIR / f"{shot.id}.wav"
+
+        def _cache_path(provider: str) -> Path:
+            key = hash_inputs({
                 "shot_id": shot.id,
                 "text": text,
-                "model": model_label,
+                "model": _provider_model(provider),
                 "voice": voice,
                 "style": style,
             })
-            cached_path = NARRATION_DIR / f"{shot.id}_{cache_key[:10]}.wav"
-            canonical = NARRATION_DIR / f"{shot.id}.wav"
+            return NARRATION_DIR / f"{shot.id}_{key[:10]}.wav"
 
-            # strict cache check: valid non-empty file => skip, no log
-            if (not force) and cached_path.exists() and cached_path.stat().st_size > 0:
-                if (not canonical.exists()) or canonical.stat().st_size == 0:
-                    shutil.copyfile(cached_path, canonical)
-                console.print(f"[cyan]cached[/cyan] {shot.id} ({provider})")
-                success = True
-                break
+        # Cache check across the whole provider chain first, so a line voiced by a
+        # fallback provider is not re-requested from the primary on every run.
+        if not force:
+            hit = next(((p, _cache_path(p)) for p in chain
+                        if _cache_path(p).exists() and _cache_path(p).stat().st_size > 0), None)
+            if hit:
+                _publish(hit[1], canonical)
+                console.print(f"[cyan]cached[/cyan] {shot.id} ({hit[0]})")
+                continue
+
+        for provider in chain:
+            model_label = _provider_model(provider)
+            cached_path = _cache_path(provider)
 
             t0 = time.time()
             fallback_reason = None
@@ -228,8 +241,7 @@ def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None,
                     data = _gemini_tts(model, text, voice, style)
                     cached_path.write_bytes(data)
 
-                if (not canonical.exists()) or canonical.stat().st_size == 0 or force:
-                    shutil.copyfile(cached_path, canonical)
+                _publish(cached_path, canonical)
 
                 latency_ms = int((time.time() - t0) * 1000)
                 log_run({

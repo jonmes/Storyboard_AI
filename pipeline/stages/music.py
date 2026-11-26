@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import time
 from pathlib import Path
 from typing import Optional
@@ -29,7 +30,9 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
     MUSIC_DIR.mkdir(parents=True, exist_ok=True)
     backend = get_music_backend()
     out = MUSIC_DIR / "score.wav"
-    duration = max(sb.music.duration_sec, _film_duration(sb))
+    # Round up to the next 10 s: assembly trims the score to the exact cut, and a
+    # slightly longer/shorter narration line then doesn't force a new score.
+    duration = float(math.ceil(max(sb.music.duration_sec, _film_duration(sb)) / 10) * 10)
     params = {"caption": sb.music.caption, "duration": duration,
               "tempo": sb.music.bpm, "key": sb.music.key, "backend": backend.name}
     h = hash_inputs(params)

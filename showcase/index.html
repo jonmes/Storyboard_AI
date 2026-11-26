@@ -1,26 +1,803 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AI-Content Generation: The Heritage Short</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; background:#111; color:#eee; }
-    h1 { font-weight: 600; }
-    video { width: 100%; max-width: 420px; border-radius: 12px; }
-    .row { display: flex; gap: 1rem; flex-wrap: wrap; }
-    a { color: #8ab4ff; }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>A Mother's Hands</title>
+<meta name="description" content="A 60–90s Amharic short film generated end-to-end from storyboard.json by a multi-model pipeline." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Noto+Serif+Ethiopic:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #efe9dc;
+    --paper-2: #e6dfcf;
+    --card: #f6f2e8;
+    --ink: #1a1917;
+    --ink-2: #4a463f;
+    --ink-3: #7a7468;
+    --rule: #1a1917;
+    --hair: #c9c0ad;
+    --accent: #9b2c1f;
+    --gold: #a77b22;
+    --ok: #3d6b3a;
+    --err: #9b2c1f;
+    --dot: rgba(26, 25, 23, .06);
+    --shadow: 0 1px 0 rgba(0,0,0,.04), 0 10px 30px -18px rgba(40, 30, 10, .35);
+    --serif: "Source Serif 4", Georgia, serif;
+    --display: "Playfair Display", Georgia, serif;
+    --ethi: "Noto Serif Ethiopic", "Abyssinica SIL", serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #151412; --paper-2: #1c1b18; --card: #1f1d1a; --ink: #e8e2d4; --ink-2: #bdb6a7;
+      --ink-3: #8c8576; --rule: #e8e2d4; --hair: #3a362f; --accent: #e0745f; --gold: #d6a94e;
+      --ok: #8cc287; --err: #e0745f; --dot: rgba(232, 226, 212, .045);
+      --shadow: 0 1px 0 rgba(0,0,0,.3), 0 12px 30px -18px rgba(0,0,0,.8);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #151412; --paper-2: #1c1b18; --card: #1f1d1a; --ink: #e8e2d4; --ink-2: #bdb6a7;
+    --ink-3: #8c8576; --rule: #e8e2d4; --hair: #3a362f; --accent: #e0745f; --gold: #d6a94e;
+    --ok: #8cc287; --err: #e0745f; --dot: rgba(232, 226, 212, .045);
+    --shadow: 0 1px 0 rgba(0,0,0,.3), 0 12px 30px -18px rgba(0,0,0,.8);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif);
+    font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.2px);
+    background-size: 5px 5px;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+  .mono { font-family: var(--mono); font-size: .78rem; letter-spacing: .02em; }
+  .am { font-family: var(--ethi); }
+  .kicker { font-family: var(--mono); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  h2.sec {
+    font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 4.5vw, 3.1rem);
+    line-height: 1.05; margin: .2rem 0 .6rem; letter-spacing: -.01em;
+  }
+  .lede { color: var(--ink-2); max-width: 62ch; margin: 0 0 1.8rem; }
+  section { padding: 64px 0 24px; scroll-margin-top: 56px; }
+  .double-rule { border: 0; border-top: 3px solid var(--rule); border-bottom: 1px solid var(--rule); height: 6px; margin: 0; }
+  .rule { border: 0; border-top: 1px solid var(--rule); margin: 0; }
+
+  /* ---------- masthead ---------- */
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0 8px; flex-wrap: wrap; }
+  .topbar .mono { color: var(--ink-3); }
+  .badge-ai {
+    display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--accent); color: var(--accent);
+    font-family: var(--mono); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; padding: 3px 9px; border-radius: 2px;
+  }
+  .badge-ai::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .masthead { text-align: center; padding: 18px 0 14px; }
+  .masthead .title-am { font-family: var(--ethi); font-weight: 800; font-size: clamp(3rem, 11vw, 7.5rem); line-height: 1; margin: 0; letter-spacing: .02em; }
+  .masthead .title-en { font-family: var(--display); font-style: italic; font-weight: 600; font-size: clamp(1.3rem, 3.4vw, 2.2rem); margin: 6px 0 0; color: var(--ink-2); }
+  .masthead .sub { margin: 10px auto 0; max-width: 60ch; color: var(--ink-2); font-size: .98rem; }
+  nav.main {
+    position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule);
+  }
+  nav.main .wrap { display: flex; gap: 4px; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  nav.main a {
+    text-decoration: none; font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase;
+    padding: 12px 10px; white-space: nowrap; color: var(--ink-2); border-bottom: 2px solid transparent;
+  }
+  nav.main a:hover, nav.main a.on { color: var(--ink); border-bottom-color: var(--accent); }
+  nav.main .spacer { flex: 1; }
+  .theme-btn { background: none; border: 1px solid var(--hair); color: var(--ink-2); border-radius: 2px; font-family: var(--mono); font-size: .7rem; padding: 5px 8px; cursor: pointer; white-space: nowrap; }
+
+  /* ---------- film ---------- */
+  .film-grid { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 36px; align-items: start; }
+  .frame { position: relative; background: #0d0c0b; border: 1px solid var(--rule); box-shadow: var(--shadow); overflow: hidden; }
+  .frame video { display: block; width: 100%; height: 100%; object-fit: contain; background: #0d0c0b; }
+  .frame.v { aspect-ratio: 9 / 16; border-radius: 22px; border: 8px solid #0d0c0b; outline: 1px solid var(--rule); }
+  .frame.h { aspect-ratio: 16 / 9; }
+  .frame .missing {
+    position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; gap: 10px; color: #cfc8b8; padding: 20px; font-size: .9rem;
+    background: repeating-linear-gradient(45deg, #151412 0 10px, #1a1917 10px 20px);
+  }
+  .frame.is-missing .missing { display: flex; }
+  .frame.is-missing video { visibility: hidden; }
+  .missing code { background: #2a2824; padding: 3px 8px; border-radius: 3px; font-family: var(--mono); font-size: .78rem; color: #efe9dc; }
+  .cap { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-top: 10px; flex-wrap: wrap; }
+  .cap strong { font-family: var(--display); font-size: 1.05rem; }
+  .cap a { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); text-decoration: none; }
+  .cap a:hover { text-decoration: underline; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; margin-top: 26px; border-top: 1px solid var(--rule); }
+  .fact { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--hair); }
+  .fact .k { font-family: var(--mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  .fact .v { font-family: var(--display); font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+  .fact .v small { font-family: var(--serif); font-size: .8rem; font-weight: 400; color: var(--ink-2); }
+
+  /* ---------- story ---------- */
+  .story-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; }
+  .pull { font-family: var(--display); font-style: italic; font-size: clamp(1.35rem, 2.6vw, 1.85rem); line-height: 1.35; margin: 0; padding-left: 20px; border-left: 4px solid var(--accent); }
+  .pull + p { color: var(--ink-2); }
+  .label { font-family: var(--mono); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin: 22px 0 6px; }
+  .cast { display: grid; gap: 12px; }
+  .person { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; padding: 12px; background: var(--card); border: 1px solid var(--hair); box-shadow: var(--shadow); }
+  .avatar { width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--rule); background: var(--paper-2) center/cover; display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 1.4rem; filter: grayscale(1) contrast(1.05); }
+  .person h4 { margin: 0; font-family: var(--display); font-size: 1.05rem; }
+  .person p { margin: 2px 0 0; font-size: .86rem; color: var(--ink-2); line-height: 1.45; }
+  .style-block { font-size: .9rem; color: var(--ink-2); background: var(--card); border: 1px dashed var(--hair); padding: 12px 14px; }
+
+  /* ---------- timeline ---------- */
+  .timeline { margin: 8px 0 30px; }
+  .track { display: flex; height: 46px; border: 1px solid var(--rule); background: var(--card); }
+  .track .seg {
+    position: relative; border-right: 1px solid var(--rule); cursor: pointer; overflow: hidden; min-width: 0;
+    background-size: cover; background-position: center; filter: grayscale(1);
+    transition: filter .2s;
+  }
+  .track .seg:last-child { border-right: 0; }
+  .track .seg:hover { filter: none; }
+  .track .seg span { position: absolute; left: 4px; bottom: 3px; font-family: var(--mono); font-size: .64rem; background: var(--ink); color: var(--paper); padding: 0 4px; }
+  .track .seg.end { background: var(--ink); }
+  .track .seg.end span { background: var(--paper); color: var(--ink); }
+  .cues { display: flex; margin-top: 6px; }
+  .cues .cue { border-left: 2px solid var(--gold); padding: 4px 8px; font-size: .76rem; color: var(--ink-2); line-height: 1.35; min-width: 0; }
+  .cues .cue b { font-family: var(--mono); font-size: .66rem; letter-spacing: .1em; color: var(--gold); display: block; text-transform: uppercase; }
+  .ticks { display: flex; justify-content: space-between; font-family: var(--mono); font-size: .64rem; color: var(--ink-3); margin-top: 4px; }
+
+  /* ---------- shots ---------- */
+  .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+  .shot { background: var(--card); border: 1px solid var(--rule); box-shadow: var(--shadow); display: flex; flex-direction: column; }
+  .shot .media { position: relative; aspect-ratio: 16 / 10; background: var(--paper-2); overflow: hidden; border-bottom: 1px solid var(--rule); }
+  .shot .media img, .shot .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shot .media video { opacity: 0; transition: opacity .35s; }
+  .shot .media.playing video { opacity: 1; }
+  .shot .media .noimg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--ink-3); font-family: var(--mono); font-size: .75rem; padding: 16px; background: repeating-linear-gradient(-45deg, var(--paper-2) 0 8px, var(--card) 8px 16px); }
+  .shot .num {
+    position: absolute; top: 0; left: 0; background: var(--ink); color: var(--paper);
+    font-family: var(--display); font-weight: 900; font-size: 1.6rem; padding: 2px 12px 4px; line-height: 1.2;
+  }
+  .shot .dur { position: absolute; top: 8px; right: 8px; background: color-mix(in srgb, var(--paper) 88%, transparent); color: var(--ink); padding: 2px 8px; font-family: var(--mono); font-size: .72rem; border: 1px solid var(--rule); }
+  .shot .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip { font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; padding: 2px 7px; border: 1px solid var(--hair); color: var(--ink-2); border-radius: 2px; white-space: nowrap; }
+  .chip.type { background: var(--ink); color: var(--paper); border-color: var(--ink); text-transform: uppercase; letter-spacing: .1em; }
+  .chip.char { border-color: var(--gold); color: var(--gold); }
+  .narr-am { font-family: var(--ethi); font-size: 1.18rem; line-height: 1.75; margin: 0; font-weight: 600; }
+  .narr-en { font-style: italic; color: var(--ink-2); margin: 0; padding-left: 12px; border-left: 2px solid var(--hair); }
+  .why { font-size: .9rem; margin: 0; color: var(--ink-2); }
+  .why b { font-family: var(--mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-right: 6px; font-weight: 600; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; background: transparent; border: 1px solid var(--rule); color: var(--ink);
+    font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; padding: 7px 11px; cursor: pointer; border-radius: 2px; text-decoration: none;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn.solid { background: var(--ink); color: var(--paper); }
+  .btn.solid:hover { background: var(--accent); border-color: var(--accent); }
+  .btn[disabled] { opacity: .4; cursor: not-allowed; }
+  .btn svg { width: 12px; height: 12px; fill: currentColor; }
+  details.prompts { border-top: 1px solid var(--hair); padding-top: 8px; }
+  details.prompts summary { cursor: pointer; font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); list-style: none; }
+  details.prompts summary::before { content: "+ "; }
+  details[open].prompts summary::before { content: "− "; }
+  details.prompts p { font-size: .82rem; color: var(--ink-2); margin: 8px 0 0; }
+  details.prompts p b { font-family: var(--mono); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); display: block; }
+
+  /* ---------- score ---------- */
+  .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+  .score-card { background: var(--ink); color: var(--paper); padding: 24px; box-shadow: var(--shadow); }
+  .score-card .kicker { color: var(--gold); }
+  .score-card h3 { font-family: var(--display); font-size: 1.6rem; margin: 4px 0 10px; }
+  .score-card p { color: color-mix(in srgb, var(--paper) 78%, transparent); font-size: .95rem; }
+  .score-card .chip { border-color: color-mix(in srgb, var(--paper) 30%, transparent); color: var(--paper); }
+  .score-card audio { width: 100%; margin-top: 14px; }
+  .mixline { margin-top: 18px; font-size: .9rem; }
+  .meter { height: 10px; background: var(--paper-2); border: 1px solid var(--rule); position: relative; margin: 6px 0 2px; }
+  .meter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+  .meter i.m { background: var(--gold); }
+  .cue-list { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+  .cue-row { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--hair); }
+  .cue-row .t { font-family: var(--mono); font-size: .78rem; color: var(--gold); }
+  .cue-row p { margin: 0; }
+
+  /* ---------- pipeline ---------- */
+  .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border: 1px solid var(--rule); background: var(--card); box-shadow: var(--shadow); }
+  .contract { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--rule); background: var(--ink); color: var(--paper); }
+  .contract b { font-family: var(--mono); font-size: .95rem; }
+  .contract span { font-size: .85rem; opacity: .8; }
+  .stage { padding: 18px 16px; border-right: 1px solid var(--hair); position: relative; }
+  .stage:last-child { border-right: 0; }
+  .stage .n { font-family: var(--display); font-weight: 900; font-size: 2.2rem; line-height: 1; color: var(--accent); }
+  .stage h4 { margin: 6px 0 2px; font-family: var(--display); font-size: 1.15rem; }
+  .stage .model { font-family: var(--mono); font-size: .7rem; color: var(--ink-2); word-break: break-word; min-height: 2.4em; }
+  .stage dl { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: .8rem; }
+  .stage dt { color: var(--ink-3); font-family: var(--mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; align-self: center; }
+  .stage dd { margin: 0; text-align: right; font-family: var(--mono); font-size: .78rem; }
+  .stage .out { margin-top: 10px; font-family: var(--mono); font-size: .66rem; color: var(--ink-3); }
+  .props { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+  .prop { border-top: 3px solid var(--rule); padding-top: 10px; }
+  .prop h5 { margin: 0 0 4px; font-family: var(--display); font-size: 1.05rem; }
+  .prop p { margin: 0; font-size: .88rem; color: var(--ink-2); }
+
+  /* ---------- log ---------- */
+  .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 3px solid var(--rule); border-bottom: 1px solid var(--rule); margin-bottom: 18px; }
+  .stat { padding: 14px 12px 14px 0; }
+  .stat .v { font-family: var(--display); font-size: 2.1rem; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat .k { font-family: var(--mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filters button { font-family: var(--mono); font-size: .7rem; padding: 5px 10px; border: 1px solid var(--hair); background: transparent; color: var(--ink-2); cursor: pointer; border-radius: 2px; text-transform: uppercase; letter-spacing: .08em; }
+  .filters button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--rule); background: var(--card); max-height: 460px; overflow-y: auto; }
+  table { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: .74rem; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--ink); color: var(--paper); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .66rem; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .st-ok { color: var(--ok); font-weight: 600; }
+  .st-error { color: var(--err); font-weight: 600; }
+  .note { font-size: .82rem; color: var(--ink-3); margin-top: 8px; }
+
+  /* ---------- ethics & docs ---------- */
+  .eth-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  .eth { background: var(--card); border: 1px solid var(--hair); padding: 18px; box-shadow: var(--shadow); }
+  .eth h4 { margin: 0 0 8px; font-family: var(--display); font-size: 1.2rem; }
+  .eth p, .eth li { font-size: .9rem; color: var(--ink-2); }
+  .eth ul { padding-left: 18px; margin: 0; }
+  .endcard-preview { margin-top: 10px; aspect-ratio: 16/9; display: grid; place-items: center; text-align: center; padding: 12px; border: 1px solid var(--rule); }
+  .endcard-preview b { font-family: var(--display); font-size: 1.2rem; display: block; }
+  .endcard-preview span { font-size: .72rem; opacity: .85; }
+  .docs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--rule); margin-top: 30px; }
+  .doc { padding: 14px 14px 14px 0; border-bottom: 1px solid var(--hair); text-decoration: none; display: block; }
+  .doc b { font-family: var(--mono); font-size: .8rem; display: block; }
+  .doc span { font-size: .84rem; color: var(--ink-2); }
+  .doc:hover b { color: var(--accent); text-decoration: underline; }
+
+  footer { margin-top: 60px; background: var(--ink); color: var(--paper); padding: 34px 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
+  footer code { font-family: var(--mono); font-size: .85rem; background: color-mix(in srgb, var(--paper) 12%, transparent); padding: 8px 12px; display: inline-block; border-radius: 2px; }
+  footer .am { font-size: 1.6rem; font-weight: 800; }
+
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+  @media (max-width: 960px) {
+    .film-grid, .story-grid, .score-grid { grid-template-columns: 1fr; }
+    .film-grid .frame.v { max-width: 340px; margin: 0 auto; }
+    .flow { grid-template-columns: 1fr 1fr; }
+    .stage { border-bottom: 1px solid var(--hair); }
+    .props, .docs { grid-template-columns: 1fr 1fr; }
+    .eth-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    body { font-size: 16px; }
+    .shots { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: 1fr; }
+    .stage { border-right: 0; }
+    .props, .docs { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .cues .cue { font-size: .68rem; }
+    .cue-row { grid-template-columns: 1fr; gap: 2px; }
+    .track .seg span { font-size: .56rem; }
+  }
+</style>
 </head>
 <body>
-  <h1>The Heritage Short</h1>
-  <p>A 60-90s film generated by the pipeline. Vertical cut:</p>
-  <div class="row">
-    <video controls src="../outputs/final/film_9x16.mp4"></video>
-    <video controls src="../outputs/final/film_16x9.mp4"></video>
+
+<header class="wrap">
+  <div class="topbar">
+    <span class="mono" id="dateline">Addis Ababa · Heritage Short</span>
+    <span class="badge-ai">Made with AI</span>
   </div>
-  <h2>How it was made</h2>
-  <p>See <a href="../README.md">README</a>, <a href="../ARCHITECTURE.md">ARCHITECTURE.md</a>, and <a href="../DESIGN.md">DESIGN.md</a>.</p>
-  <p class="note">Run <code>make film</code> to regenerate. Serve locally: <code>python -m http.server 8080</code> from the repo root.</p>
+  <hr class="double-rule" />
+  <div class="masthead">
+    <h1 class="title-am" id="title-am">የእናት እጅ</h1>
+    <p class="title-en" id="title-en">A Mother's Hands</p>
+    <p class="sub" id="masthead-sub">A short film narrated in Amharic with an original score, generated end to end from a single <span class="mono">storyboard.json</span> by a five-stage, multi-model pipeline.</p>
+  </div>
+</header>
+
+<nav class="main" aria-label="Sections">
+  <div class="wrap">
+    <a href="#film">Film</a>
+    <a href="#story">Story</a>
+    <a href="#shots">Shots</a>
+    <a href="#score">Score</a>
+    <a href="#pipeline">Pipeline</a>
+    <a href="#log">Run log</a>
+    <a href="#ethics">Ethics &amp; docs</a>
+    <span class="spacer"></span>
+    <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle colour theme">◐ Theme</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- FILM -->
+  <section id="film">
+    <div class="kicker">The film · two cuts</div>
+    <h2 class="sec">Watch it the way it was made to be seen</h2>
+    <p class="lede">Vertical for phones (the primary cut), horizontal for YouTube. Both carry Amharic narration, burned-in English subtitles, a score ducked under the voice, and an AI end card.</p>
+
+    <div class="film-grid">
+      <div>
+        <div class="frame v" id="frame-v">
+          <video id="vid-v" controls playsinline preload="metadata" src="../outputs/final/film_9x16.mp4"></video>
+          <div class="missing"><span>Vertical cut not rendered yet</span><code>make film</code></div>
+        </div>
+        <div class="cap"><strong>9:16 · Vertical</strong><a href="../outputs/final/film_9x16.mp4" download>Download MP4</a></div>
+      </div>
+      <div>
+        <div class="frame h" id="frame-h">
+          <video id="vid-h" controls playsinline preload="metadata" src="../outputs/final/film_16x9.mp4"></video>
+          <div class="missing"><span>Horizontal cut not rendered yet</span><code>make film</code></div>
+        </div>
+        <div class="cap"><strong>16:9 · Horizontal</strong><a href="../outputs/final/film_16x9.mp4" download>Download MP4</a></div>
+        <div class="facts" id="facts"></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- STORY -->
+  <section id="story">
+    <div class="kicker">Audience &amp; intent</div>
+    <h2 class="sec">Who it's for, and what they should feel</h2>
+    <div class="story-grid">
+      <div>
+        <p class="pull" id="intent">—</p>
+        <p id="audience"></p>
+        <div class="label">Visual style (applied to every keyframe)</div>
+        <div class="style-block" id="style-block"></div>
+      </div>
+      <div>
+        <div class="label" style="margin-top:0">The cast · one reference per character, reused across shots</div>
+        <div class="cast" id="cast"></div>
+        <p class="note" id="consent-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- SHOTS -->
+  <section id="shots">
+    <div class="kicker">Shot by shot</div>
+    <h2 class="sec">Every shot, its line, and its reason</h2>
+    <p class="lede">Each card is one entry in <span class="mono">storyboard.json</span>: the keyframe, the Amharic narration with its English subtitle, and why the shot exists. Hover a picture to play the shot; press <em>Play in film</em> to jump to it in the vertical cut.</p>
+
+    <div class="timeline" aria-label="Film timeline">
+      <div class="track" id="track"></div>
+      <div class="cues" id="cues"></div>
+      <div class="ticks" id="ticks"></div>
+    </div>
+
+    <div class="shots" id="shot-grid"></div>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- SCORE -->
+  <section id="score">
+    <div class="kicker">Original score</div>
+    <h2 class="sec">Music that stays under the voice</h2>
+    <div class="score-grid">
+      <div class="score-card">
+        <div class="kicker" id="score-model">Score</div>
+        <h3 id="score-title">Instrumental underscore</h3>
+        <p id="score-caption"></p>
+        <div class="meta" id="score-chips"></div>
+        <audio controls preload="none" src="../outputs/music/score.wav"></audio>
+      </div>
+      <div>
+        <div class="cue-list" id="cue-list"></div>
+        <div class="mixline">
+          <div class="label" style="margin-top:14px">Mix · relative level</div>
+          <div class="mono">Narration</div>
+          <div class="meter"><i style="width:100%"></i></div>
+          <div class="mono" id="music-level-label">Music</div>
+          <div class="meter"><i class="m" id="music-level" style="width:20%"></i></div>
+          <p class="note">Narration is normalised to a reference loudness, the score sits below it and is side-chain ducked whenever someone speaks, then the master is brought to −14 LUFS with a −1 dBTP ceiling.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- PIPELINE -->
+  <section id="pipeline">
+    <div class="kicker">How it's made</div>
+    <h2 class="sec">One contract, five stages</h2>
+    <p class="lede">Every stage reads the storyboard and writes its own outputs. Inputs are hashed, so changing one narration line regenerates only that shot. Numbers below are computed live from <span class="mono">runs.jsonl</span>.</p>
+    <div class="flow" id="flow">
+      <div class="contract"><b>storyboard.json</b><span>validated against <span class="mono">schema/storyboard.schema.json</span> before every run</span></div>
+    </div>
+    <div class="props">
+      <div class="prop"><h5>Schema-validated</h5><p>The storyboard is checked against a JSON Schema before any model is called.</p></div>
+      <div class="prop"><h5>Cached by hash</h5><p>Each output stores a hash of its inputs; re-runs skip anything unchanged.</p></div>
+      <div class="prop"><h5>Fallbacks, not failures</h5><p>TTS falls back across providers; video falls back to stills; music to a local synth.</p></div>
+      <div class="prop"><h5>Every call logged</h5><p>Model, parameters, seed, latency and status go to <span class="mono">runs.jsonl</span>.</p></div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- LOG -->
+  <section id="log">
+    <div class="kicker">Evidence</div>
+    <h2 class="sec">The run log</h2>
+    <div class="stats" id="stats"></div>
+    <div class="filters" id="filters"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time (UTC)</th><th>Stage</th><th>Shot</th><th>Model / backend</th><th>Latency</th><th>Status</th><th>Note</th></tr></thead>
+        <tbody id="log-body"><tr><td colspan="7">Loading runs.jsonl…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note" id="log-note"></p>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- ETHICS -->
+  <section id="ethics">
+    <div class="kicker">Consent, labelling, licences</div>
+    <h2 class="sec">Made honestly</h2>
+    <div class="eth-grid">
+      <div class="eth">
+        <h4>Consent &amp; likeness</h4>
+        <p id="eth-consent">No real person's face or voice is generated without recorded, informed consent.</p>
+        <p>Private family details stay out of free endpoints that may train on inputs. Styles are described by their qualities, never by naming a living artist.</p>
+      </div>
+      <div class="eth">
+        <h4>AI labelling</h4>
+        <p>Every cut ends on a visible card, and platform AI disclosure is switched on when posting. Watermarks and provenance metadata are left intact.</p>
+        <div class="endcard-preview" id="endcard"><div><b>—</b><span></span></div></div>
+      </div>
+      <div class="eth">
+        <h4>Licences</h4>
+        <ul>
+          <li><b>Gemini 3.8 Flash / TTS</b> · Gemini API terms, free tier</li>
+          <li><b>FLUX.2 klein 4B</b> · Apache 2.0</li>
+          <li><b>Wan 2.2 TI2V-5B</b> · Apache 2.0</li>
+          <li><b>ACE-Step 1.5</b> · MIT, outputs usable commercially</li>
+          <li><b>Local classical synth</b> · original code, in-repo</li>
+          <li><b>FFmpeg</b> · LGPL / GPL</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="docs">
+      <a class="doc" href="../README.md"><b>README.md</b><span>One-command run, cost</span></a>
+      <a class="doc" href="../ARCHITECTURE.md"><b>ARCHITECTURE.md</b><span>Stages, contracts, caching</span></a>
+      <a class="doc" href="../DESIGN.md"><b>DESIGN.md</b><span>Audience &amp; user tests</span></a>
+      <a class="doc" href="../EXPERIMENTS.md"><b>EXPERIMENTS.md</b><span>Hypothesis → change → result</span></a>
+      <a class="doc" href="../FAILURES.md"><b>FAILURES.md</b><span>What broke and what fixed it</span></a>
+      <a class="doc" href="../COSTS.md"><b>COSTS.md</b><span>Latency &amp; GPU minutes</span></a>
+      <a class="doc" href="../ETHICS.md"><b>ETHICS.md</b><span>Consent &amp; licences</span></a>
+      <a class="doc" href="../storyboard.json"><b>storyboard.json</b><span>The contract itself</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="am" id="foot-title">የእናት እጅ</div>
+      <div class="mono" style="opacity:.7">Regenerate the whole film from a clean clone</div>
+    </div>
+    <code>make setup &amp;&amp; make film</code>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const ROOT = "../";
+  const $ = (s, el = document) => el.querySelector(s);
+  const h = (tag, attrs = {}, ...kids) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k === "style") el.setAttribute("style", v);
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+    return el;
+  };
+  const fmtT = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`; };
+  const pretty = id => (id || "").replace(/_v\d+$/, "").replace(/_/g, " ");
+  const playIcon = '<svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>';
+  const pauseIcon = '<svg viewBox="0 0 10 10"><path d="M2 1h2v8H2zM6 1h2v8H6z"/></svg>';
+
+  /* theme toggle (per-viewer convenience only) */
+  const themeBtn = $("#theme-btn");
+  try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  themeBtn.addEventListener("click", () => {
+    const cur = document.documentElement.dataset.theme ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+  });
+
+  /* film frames: show a placeholder if the cut isn't rendered */
+  for (const [fid, vid] of [["#frame-v", "#vid-v"], ["#frame-h", "#vid-h"]]) {
+    $(vid).addEventListener("error", () => $(fid).classList.add("is-missing"));
+  }
+
+  /* scroll reveal + nav highlight */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .08 });
+  const navLinks = [...document.querySelectorAll("nav.main a")];
+  const so = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("main section").forEach(s => so.observe(s));
+
+  const audioDuration = url => new Promise(res => {
+    const a = new Audio(); a.preload = "metadata";
+    const done = v => { a.removeAttribute("src"); res(v); };
+    a.onloadedmetadata = () => done(isFinite(a.duration) ? a.duration : 0);
+    a.onerror = () => done(0);
+    setTimeout(() => done(0), 6000);
+    a.src = url;
+  });
+
+  let currentAudio = null, currentBtn = null;
+  const stopAudio = () => {
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    if (currentBtn) { currentBtn.innerHTML = playIcon + "Narration"; currentBtn = null; }
+  };
+
+  async function main() {
+    let sb;
+    try {
+      sb = await (await fetch(ROOT + "storyboard.json", { cache: "no-store" })).json();
+    } catch (e) {
+      $("#shot-grid").append(h("p", { class: "note", text: "Couldn't load storyboard.json. Serve the repo root (python -m http.server 8080) and open /showcase/." }));
+      return;
+    }
+    const meta = sb.meta || {};
+    const shots = sb.shots || [];
+    const end = sb.end_card || {};
+    const music = sb.music || {};
+
+    /* masthead */
+    if (meta.title_am) { $("#title-am").textContent = meta.title_am; $("#foot-title").textContent = meta.title_am; }
+    if (meta.title_en) $("#title-en").textContent = meta.title_en;
+    document.title = meta.title_en || document.title;
+    $("#dateline").textContent = `Addis Ababa · ${meta.language || "am-ET"} · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
+
+    /* timings: each shot lasts max(storyboard duration, narration audio) as in assembly */
+    const narrDur = await Promise.all(shots.map(s => audioDuration(`${ROOT}outputs/narration/${s.id}.wav`)));
+    let cum = 0;
+    const timing = shots.map((s, i) => { const d = Math.max(s.duration_sec || 0, narrDur[i] || 0); const t = { start: cum, dur: d }; cum += d; return t; });
+    const endDur = end.duration_sec || 3;
+    const total = cum + endDur;
+
+    /* facts */
+    const characters = [sb.character_ref, ...(sb.supporting_characters || [])].filter(Boolean);
+    const facts = [
+      ["Runtime", fmtT(total), ""],
+      ["Shots", shots.length, " + end card"],
+      ["Narration", "Amharic", " · EN subs"],
+      ["Characters", characters.length, " recurring"],
+      ["Score", music.key || "—", music.bpm ? ` · ${music.bpm} bpm` : ""],
+      ["Frame rate", meta.fps || 24, " fps"],
+    ];
+    $("#facts").append(...facts.map(([k, v, s]) => h("div", { class: "fact" }, h("div", { class: "k", text: k }), h("div", { class: "v" }, String(v), h("small", { text: s })))));
+
+    /* story */
+    $("#intent").textContent = meta.intent || "";
+    $("#audience").innerHTML = "";
+    $("#audience").append(h("b", { text: "Audience — " }), meta.audience || "");
+    $("#style-block").textContent = sb.style_block || "";
+    const cast = $("#cast");
+    characters.forEach((c, i) => {
+      const av = h("div", { class: "avatar", text: (pretty(c.id) || "?")[0].toUpperCase() });
+      const img = new Image();
+      img.onload = () => { av.textContent = ""; av.style.backgroundImage = `url(${img.src})`; };
+      img.src = `${ROOT}reference/${c.id}.png`;
+      cast.append(h("div", { class: "person reveal" }, av, h("div", {},
+        h("h4", { text: i === 0 ? "The mother" : (c.role || pretty(c.id)) }),
+        h("div", { class: "meta" }, h("span", { class: "chip char", text: c.id }), h("span", { class: "chip", text: `seed ${c.seed}` })),
+        h("p", { text: c.description || "" }))));
+    });
+    const consentMode = (meta.likeness_consent_mode || "").replace(/_/g, " ");
+    if (consentMode) {
+      $("#consent-note").textContent = `Likeness mode: ${consentMode}. Characters are stylised and fictional; no real face or voice is replicated.`;
+      $("#eth-consent").textContent = `Likeness mode: ${consentMode}. The family is portrayed as stylised, fictional characters, so no real person's face or voice is replicated. Any real likeness would require recorded, informed consent in ETHICS.md first.`;
+    }
+
+    /* timeline */
+    const track = $("#track");
+    shots.forEach((s, i) => {
+      track.append(h("div", {
+        class: "seg", title: `${s.id} · ${fmtT(timing[i].start)}–${fmtT(timing[i].start + timing[i].dur)}`,
+        style: `flex:${timing[i].dur};background-image:url(${ROOT}outputs/keyframes/${s.id}.png)`,
+        onclick: () => document.getElementById(s.id).scrollIntoView({ behavior: "smooth", block: "center" })
+      }, h("span", { text: String(i + 1).padStart(2, "0") })));
+    });
+    track.append(h("div", { class: "seg end", style: `flex:${endDur}`, title: "End card" }, h("span", { text: "END" })));
+    const cuesEl = $("#cues");
+    let last = 0;
+    (music.cues || []).forEach(c => {
+      if (c.start_sec > last) cuesEl.append(h("div", { style: `flex:${c.start_sec - last}` }));
+      cuesEl.append(h("div", { class: "cue", style: `flex:${Math.max(.1, Math.min(c.end_sec, total) - c.start_sec)}` }, h("b", { text: `♪ ${c.id.replace("_", " ")}` }), c.purpose));
+      last = c.end_sec;
+    });
+    if (total > last) cuesEl.append(h("div", { style: `flex:${total - last}` }));
+    const ticks = $("#ticks");
+    for (let i = 0; i <= 4; i++) ticks.append(h("span", { text: fmtT(total * i / 4) }));
+
+    /* shot cards */
+    const grid = $("#shot-grid");
+    const vidV = $("#vid-v");
+    shots.forEach((s, i) => {
+      const n = String(i + 1).padStart(2, "0");
+      const media = h("div", { class: "media" });
+      const img = h("img", { alt: `Keyframe for shot ${n}: ${s.reason || ""}`, loading: "lazy", src: `${ROOT}outputs/keyframes/${s.id}.png` });
+      img.onerror = () => { img.remove(); media.prepend(h("div", { class: "noimg", text: "Keyframe not generated yet · make film" })); };
+      const clip = h("video", { muted: "", loop: "", playsinline: "", preload: "none", src: `${ROOT}outputs/shots/${s.id}.mp4` });
+      clip.muted = true;
+      let clipOk = true;
+      clip.onerror = () => { clipOk = false; clip.remove(); };
+      media.append(img, clip,
+        h("div", { class: "num", text: n }),
+        h("div", { class: "dur", text: `${fmtT(timing[i].start)} · ${timing[i].dur.toFixed(1)}s` }));
+      media.addEventListener("mouseenter", () => { if (clipOk) clip.play().then(() => media.classList.add("playing")).catch(() => {}); });
+      media.addEventListener("mouseleave", () => { media.classList.remove("playing"); clip.pause(); });
+
+      const narrBtn = h("button", { class: "btn solid", type: "button" });
+      narrBtn.innerHTML = playIcon + "Narration";
+      const narrUrl = `${ROOT}outputs/narration/${s.id}.wav`;
+      if (!narrDur[i]) narrBtn.disabled = true;
+      narrBtn.addEventListener("click", () => {
+        if (currentBtn === narrBtn) { stopAudio(); return; }
+        stopAudio();
+        const a = new Audio(narrUrl);
+        a.onended = stopAudio;
+        a.play().catch(stopAudio);
+        currentAudio = a; currentBtn = narrBtn;
+        narrBtn.innerHTML = pauseIcon + "Pause";
+      });
+      const jump = h("button", { class: "btn", type: "button", onclick: () => {
+        stopAudio();
+        $("#film").scrollIntoView({ behavior: "smooth" });
+        try { vidV.currentTime = timing[i].start + .05; vidV.play().catch(() => {}); } catch (e) {}
+      } });
+      jump.innerHTML = playIcon + "Play in film";
+
+      const subs = Array.isArray(s.subtitle_en) ? s.subtitle_en.join(" ") : (s.subtitle_en || "");
+      grid.append(h("article", { class: "shot reveal", id: s.id },
+        media,
+        h("div", { class: "body" },
+          h("div", { class: "meta" },
+            h("span", { class: "chip type", text: (s.shot_type || "shot").replace(/_/g, " ") }),
+            h("span", { class: "chip", text: `seed ${s.seed}` }),
+            ...(s.characters_in_shot || []).map(c => h("span", { class: "chip char", text: pretty(c) }))),
+          h("p", { class: "narr-am am", lang: "am", text: s.narration_am || "" }),
+          subs ? h("p", { class: "narr-en", lang: "en", text: subs }) : null,
+          s.reason ? h("p", { class: "why" }, h("b", { text: "Why" }), s.reason) : null,
+          h("details", { class: "prompts" }, h("summary", { text: "Prompts" }),
+            h("p", {}, h("b", { text: "Image prompt" }), s.image_prompt || "—"),
+            h("p", {}, h("b", { text: "Motion prompt" }), s.video_prompt || "—")),
+          h("div", { class: "actions" }, narrBtn, jump))));
+    });
+
+    /* score */
+    $("#score-model").textContent = `${music.model || "score"} · seed ${music.seed ?? "—"}`;
+    $("#score-title").textContent = music.instrumental === false ? "Song" : "Instrumental underscore";
+    $("#score-caption").textContent = music.caption || "";
+    $("#score-chips").append(...[music.key, music.bpm && `${music.bpm} bpm`, `${fmtT(total)} runtime`].filter(Boolean).map(t => h("span", { class: "chip", text: t })));
+    const vol = typeof music.volume === "number" ? music.volume : 0.2;
+    $("#music-level").style.width = `${Math.round(vol * 100)}%`;
+    $("#music-level-label").textContent = `Music · ${Math.round(vol * 100)}% of narration (${(20 * Math.log10(vol)).toFixed(0)} dB)`;
+    $("#cue-list").append(...(music.cues || []).map(c => h("div", { class: "cue-row" },
+      h("div", { class: "t", text: `${c.id.replace("_", " ").toUpperCase()} · ${fmtT(c.start_sec)}–${fmtT(c.end_sec)}` }), h("p", { text: c.purpose }))));
+
+    /* end card */
+    const ec = $("#endcard");
+    ec.style.background = end.background_hex || "#1a1917";
+    ec.style.color = end.text_hex || "#dcd6c8";
+    ec.firstElementChild.firstElementChild.textContent = end.title || meta.title_en || "";
+    ec.firstElementChild.lastElementChild.textContent = end.ai_disclosure || "Made with AI";
+
+    await loadRuns();
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+  }
+
+  async function loadRuns() {
+    let rows = [];
+    try {
+      const txt = await (await fetch(ROOT + "runs.jsonl", { cache: "no-store" })).text();
+      rows = txt.split("\n").filter(Boolean).map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
+    } catch (e) {
+      $("#log-body").innerHTML = "<tr><td colspan='7'>runs.jsonl not found.</td></tr>";
+    }
+    const lat = r => r.latency_s != null ? +r.latency_s : (r.latency_ms != null ? r.latency_ms / 1000 : null);
+    const mdl = r => r.model || r.backend || r.provider || "—";
+    const ok = r => (r.status || "ok") === "ok";
+    const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+    /* stats */
+    const totalLat = rows.reduce((a, r) => a + (lat(r) || 0), 0);
+    const errors = rows.filter(r => !ok(r)).length;
+    const cached = rows.filter(r => r.cached).length;
+    const fallbacks = rows.filter(r => r.fallback_reason).length;
+    const models = new Set(rows.map(mdl));
+    const stats = [
+      [rows.length, "Model calls logged"],
+      [rows.length ? `${Math.round(100 * (rows.length - errors) / rows.length)}%` : "—", "Succeeded"],
+      [`${(totalLat / 60).toFixed(1)}m`, "Total latency"],
+      [models.size, "Models & backends"],
+      [errors, `Errors · ${fallbacks} fallbacks`],
+    ];
+    $("#stats").append(...stats.map(([v, k]) => h("div", { class: "stat" }, h("div", { class: "v", text: String(v) }), h("div", { class: "k", text: k }))));
+
+    /* pipeline stages */
+    const STAGES = [
+      ["narration", "Narration", "outputs/narration/*.wav"],
+      ["keyframes", "Keyframes", "outputs/keyframes/*.png"],
+      ["shots", "Moving shots", "outputs/shots/*.mp4"],
+      ["music", "Music", "outputs/music/score.wav"],
+      ["assemble", "Assembly", "outputs/final/*.mp4 + .srt"],
+    ];
+    const flow = $("#flow");
+    STAGES.forEach(([key, name, out], i) => {
+      const rs = rows.filter(r => r.stage === key);
+      const latest = rs.filter(ok).slice(-1)[0];
+      const med = median(rs.map(lat).filter(x => x != null));
+      const model = key === "assemble" ? "FFmpeg · sidechain ducking, loudnorm, subtitles" : (latest ? mdl(latest) : "not run yet");
+      flow.append(h("div", { class: "stage" },
+        h("div", { class: "n", text: String(i + 1).padStart(2, "0") }),
+        h("h4", { text: name }),
+        h("div", { class: "model", text: model }),
+        h("dl", {},
+          h("dt", { text: "calls" }), h("dd", { text: key === "assemble" ? "local" : String(rs.length) }),
+          h("dt", { text: "median" }), h("dd", { text: med != null ? `${med.toFixed(1)}s` : "—" }),
+          h("dt", { text: "errors" }), h("dd", { text: key === "assemble" ? "—" : String(rs.filter(r => !ok(r)).length) })),
+        h("div", { class: "out", text: "→ " + out })));
+    });
+
+    /* table + filters */
+    const stagesPresent = ["all", ...new Set(rows.map(r => r.stage).filter(Boolean))];
+    const filters = $("#filters");
+    let active = "all";
+    const render = () => {
+      const body = $("#log-body");
+      body.innerHTML = "";
+      const list = rows.filter(r => active === "all" || r.stage === active).slice(-150).reverse();
+      for (const r of list) {
+        const l = lat(r);
+        const note = r.error ? String(r.error).slice(0, 80) : (r.fallback_reason || (r.cached ? "cached" : (r.voice ? `voice ${r.voice}` : "")));
+        body.append(h("tr", {},
+          h("td", { text: (r.ts || "").replace("T", " ").replace("Z", "") }),
+          h("td", { text: r.stage || "" }),
+          h("td", { text: r.shot || "—" }),
+          h("td", { text: mdl(r) }),
+          h("td", { class: "num", text: l != null ? `${l.toFixed(2)}s` : "—" }),
+          h("td", { class: ok(r) ? "st-ok" : "st-error", text: r.status || "ok" }),
+          h("td", { text: note, title: r.error || "" })));
+      }
+      $("#log-note").textContent = `Showing the ${list.length} most recent of ${rows.filter(r => active === "all" || r.stage === active).length} calls${active === "all" ? "" : ` in “${active}”`}. Cache hits: ${cached}. Source: runs.jsonl`;
+    };
+    stagesPresent.forEach(s => {
+      const b = h("button", { type: "button", text: s, class: s === active ? "on" : "", onclick: () => {
+        active = s; filters.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); render();
+      } });
+      filters.append(b);
+    });
+    render();
+  }
+
+  main();
+})();
+</script>
 </body>
 </html>

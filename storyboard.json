@@ -3,51 +3,65 @@
     "title_am": "የእናት እጅ",
     "title_en": "A Mother's Hands",
     "language": "am-ET",
-    "target_duration_sec": 90.02,
+    "target_duration_sec": 92.0,
     "fps": 24,
     "audience": "Ethiopian families and diaspora relatives watching on phones (9:16) and YouTube (16:9)",
-    "intent": "Make viewers feel the quiet patience and love preserved in a family's everyday spice preparation",
+    "intent": "Make viewers feel the laughter, warmth, and inherited love shared between a Black Ethiopian mother, her son, and her daughter during everyday spice preparation",
     "likeness_consent_mode": "stylized_fictional_tribute"
   },
-  "style_block": "Warm cinematic film still, soft golden-hour Ethiopian morning light, shallow depth of field, 35mm Kodak Portra grain, terracotta and deep crimson spice palette, natural textures, centered subject composition, no text or watermarks",
+  "style_block": "Scanned 1950s old Ethiopian gazette newspaper photo, printed halftone ink on rough aged newsprint paper, strictly black and white monochrome, zero color, visible coarse halftone dot screen pattern, faded low-contrast archival ink, slight ink bleed, soft blurry vintage 1950s press camera lens, flat natural documentary lighting, subtle paper wear and print speckles, not modern photography, not sharp digital, no text, no headlines, no watermarks",
   "character_ref": {
     "id": "mother_v1",
     "seed": 4201,
-    "description": "Ethiopian mother in her late 50s, warm expressive eyes, gentle smile lines, wearing a simple white cotton netela draped loosely over a deep ochre dress, hair neatly wrapped in a light scarf",
-    "reference_sheet_prompt": "Character reference sheet, three views (front, three-quarter, side profile) of an Ethiopian mother in her late 50s, warm expressive eyes, gentle smile lines, wearing a white cotton netela over a deep ochre dress, light headscarf, soft natural morning light, neutral warm plaster wall background, photorealistic cinematic film grain"
+    "description": "Beautiful Black Ethiopian woman in her early 40s, rich dark skin, expressive dark eyes, graceful gentle smile, natural black hair neatly braided in traditional shuruba style, wearing a traditional handwoven cotton habesha kemis with patterned tibeb embroidery along the neckline and sleeves, draped with a traditional netela",
+    "reference_sheet_prompt": "Scanned 1950s old black and white newspaper photo printed on rough newsprint paper, visible coarse halftone dots, faded archival ink, zero color, soft vintage press camera focus. Three archival portrait views (front, three-quarter, side profile) of a beautiful Black Ethiopian woman in her early 40s, rich dark skin, expressive dark eyes, gentle smile, natural black hair in neat traditional shuruba braids, wearing a traditional cotton habesha kemis with woven tibeb embroidery and a netela draped over her shoulders, plain plaster wall background, authentic old gazette print texture"
   },
+  "supporting_characters": [
+    {
+      "id": "narrator_boy_v1",
+      "role": "Me (the narrator, her son)",
+      "seed": 4202,
+      "description": "Curious 10-year-old Black Ethiopian boy, rich dark skin, short natural black hair, bright eyes, warm smile, wearing a plain vintage knit sweater and dark trousers"
+    },
+    {
+      "id": "sister_v1",
+      "role": "My sister (her only daughter)",
+      "seed": 4203,
+      "description": "Lively, playful 8-year-old Black Ethiopian girl, rich dark skin, expressive giggling eyes, natural black hair in neat braids with small beads, wearing a vintage buttoned cardigan over a patterned dress"
+    }
+  ],
   "narration_config": {
     "model": "gemini-3.8-flash-tts",
     "voice_name": "Kore",
-    "style_instruction": "Calm, warm, unhurried storytelling in natural Addis Ababa Amharic, intimate and nostalgic tone with gentle pauses"
+    "style_instruction": "Warm, affectionate, unhurried storytelling in natural Addis Ababa Amharic, nostalgic with subtle playful warmth and gentle pauses"
   },
   "music": {
     "model": "ace-step-1.5",
     "seed": 8801,
     "volume": 0.2,
-    "duration_sec": 78,
-    "bpm": 72,
+    "duration_sec": 80,
+    "bpm": 74,
     "key": "D minor",
     "instrumental": true,
-    "caption": "Gentle acoustic Ethiopian pentatonic krar and soft warm cello underscore, intimate, nostalgic, sparse arrangement with no lead melody so voice sits clearly on top, subtle warmth, acoustic studio recording",
+    "caption": "Gentle acoustic Ethiopian pentatonic krar and soft warm cello underscore, intimate, nostalgic with a light playful bounce in the middle section, sparse arrangement with no lead melody so voice sits clearly on top, subtle warmth, acoustic studio recording",
     "cues": [
       {
         "id": "cue_1",
         "start_sec": 0,
-        "end_sec": 21,
-        "purpose": "Soft krar arpeggios introduce quiet dawn mood under opening shots"
+        "end_sec": 20,
+        "purpose": "Soft krar arpeggios introduce quiet dawn mood and the mother's entrance"
       },
       {
         "id": "cue_2",
-        "start_sec": 21,
-        "end_sec": 56,
-        "purpose": "Warm sustained strings enter lightly as the roasting and craft build"
+        "start_sec": 20,
+        "end_sec": 58,
+        "purpose": "Light rhythmic krar plucks and warm strings lift the energy as her son and daughter sneak out, help, and laugh through the spice smoke"
       },
       {
         "id": "cue_3",
-        "start_sec": 56,
-        "end_sec": 75,
-        "purpose": "Return of opening krar motif, swelling gently after final line and fading cleanly on end card"
+        "start_sec": 58,
+        "end_sec": 78,
+        "purpose": "Return of opening krar motif with tender cello, swelling gently after the final line and fading cleanly on end card"
       }
     ]
   },
@@ -55,17 +69,18 @@
     {
       "id": "shot_01",
       "shot_type": "establishing_wide",
-      "duration_sec": 9.82,
+      "duration_sec": 9.5,
       "seed": 1001,
       "uses_character": false,
-      "reason": "Establish the place (a quiet Addis courtyard at dawn) and invite the viewer into the sensory world before introducing the character.",
-      "narration_am": "በአዲስ አበባ ማለዳ፣ ፀሐይ ገና ሳትበረታ፣ ከጓሯችን የሚነሳው የቅመም መዓዛ ቤቱን ይቀሰቅሳል።",
+      "characters_in_shot": [],
+      "reason": "Establish the quiet Addis courtyard at dawn like an archival 1950s Ethiopian newspaper feature.",
+      "narration_am": "በአዲስ አበባ ማለዳ፣ ፀሐይ ገና ሳትወጣ፣ ከጓሯችን የሚነሳው የቅመም መዓዛ ከማንኛውም ሰዓት በፊት እኔንና እህቴን ይቀሰቅሰናል።",
       "subtitle_en": [
-        "At dawn in Addis, before the sun warms,",
-        "the scent of spices wakes our courtyard."
+        "At dawn in Addis, before the sun rises,",
+        "the scent of spices wakes my sister and me."
       ],
-      "image_prompt": "Quiet traditional Addis Ababa family courtyard at sunrise, warm golden light slanting across a clean stone porch, woven sefed baskets filled with dried red chilies and spices centered on a low wooden table, faint morning mist",
-      "video_prompt": "Slow gentle push-in toward the courtyard table, soft sunlight shimmering, faint wisps of morning steam rising lazily in the cool air",
+      "image_prompt": "Scanned 1950s old black and white newspaper photo, coarse halftone dot print on aged rough newsprint paper, faded ink, zero color, soft vintage press lens. Quiet traditional Addis Ababa family courtyard in early morning light, stone porch, woven sefed baskets filled with dried chilies and spices on a low wooden table, faint morning mist drifting toward an open wooden doorway",
+      "video_prompt": "Aged 1950s black and white archival newsreel motion, subtle film flicker and newsprint grain, slow gentle push-in toward the courtyard table as faint wisps of morning steam drift toward the house",
       "ken_burns": {
         "mode": "zoom_in",
         "zoom_end": 1.08
@@ -74,17 +89,18 @@
     {
       "id": "shot_02",
       "shot_type": "wide",
-      "duration_sec": 9.19,
+      "duration_sec": 9.5,
       "seed": 1002,
       "uses_character": true,
-      "reason": "Introduce our single character in her workspace so the audience anchors her posture, clothing, and calm rhythm.",
-      "narration_am": "እናቴ በእንጨት መደብ ላይ ቁጭ ብላ፣ የበርበሬውንና የሽሮውን ቅመማ ቅመም አንድ በአንድ ታዘጋጃለች።",
+      "characters_in_shot": ["mother_v1"],
+      "reason": "Introduce the mother in her traditional habesha kemis as a timeless archival newspaper photograph.",
+      "narration_am": "ጓሮ ስንወጣ፣ እናታችን በጥበብ ያጌጠ የሀበሻ ቀሚሷን ለብሳ፣ በማለዳው ፀሐይ ውስጥ ደምቃ እናገኛታለን።",
       "subtitle_en": [
-        "My mother sits on the wooden bench,",
-        "preparing berbere and shiro spices."
+        "Outside, we find our mother radiant in the morning sun,",
+        "wearing her embroidered habesha kemis."
       ],
-      "image_prompt": "Wide centered shot of the Ethiopian mother in her late 50s in a white netela and deep ochre dress sitting peacefully on a low wooden bench in the sunlit courtyard, surrounded by neat bowls of red chilies, chickpeas, and herbs",
-      "video_prompt": "Locked-off camera, the woman gently leans forward and sorts spices in a woven basket, soft morning breeze lightly moving the edge of her white netela",
+      "image_prompt": "Scanned 1950s old black and white gazette newspaper photo, visible coarse halftone dot pattern on faded newsprint paper, low-contrast archival ink, zero color, soft vintage focus. Wide documentary shot of a beautiful Black Ethiopian woman in her early 40s with rich dark skin and neat shuruba braids, wearing a traditional cotton habesha kemis with woven tibeb embroidery and a netela, sitting gracefully on a low wooden bench in the courtyard surrounded by bowls of chilies, chickpeas, and herbs",
+      "video_prompt": "Aged 1950s black and white archival newsreel motion, subtle print grain, locked-off camera as the Black Ethiopian mother leans forward to lift a woven basket of spices and a breeze moves her netela",
       "ken_burns": {
         "mode": "pan_right",
         "zoom_end": 1.06
@@ -92,56 +108,59 @@
     },
     {
       "id": "shot_03",
-      "shot_type": "insert_closeup",
-      "duration_sec": 11.06,
+      "shot_type": "medium",
+      "duration_sec": 8.5,
       "seed": 1003,
-      "uses_character": false,
-      "reason": "Ground the story in authentic, recognizable Ethiopian spice textures—visual specificity makes the heritage tangible and avoids face-consistency risk.",
-      "narration_am": "ኮረሪማ፣ ጤና አዳም፣ ዝንጅቢልና ጥቁር አዝሙድ—እያንዳንዱን በዓይኗ መዝና፣ በእጇ ትመርጣለች።",
+      "uses_character": true,
+      "characters_in_shot": ["narrator_boy_v1", "sister_v1"],
+      "reason": "Capture the candid archival charm of the boy and his little sister sneaking out to surprise their mother.",
+      "narration_am": "እኔና እህቴ ሳታየን ቀስ ብለን እንቀርባለን፤ ግን የእህቴ ሳቅና ጉጉት ሁልጊዜ ያሳብቅብናል።",
       "subtitle_en": [
-        "Korerima, rue, ginger, and black cumin—",
-        "she judges and picks each one by hand."
+        "My sister and I tiptoe closer to surprise her—",
+        "but my sister's giggles always give us away."
       ],
-      "image_prompt": "Overhead close-up centered on weathered caring hands gently sorting dark korerima pods, fresh green rue leaves, dried ginger roots, and black cumin seeds on a woven grass sefed tray, warm side sunlight",
-      "video_prompt": "Fixed overhead camera, fingers slowly sift and turn the spice pods and herbs on the woven tray with calm precision",
+      "image_prompt": "Scanned 1950s old black and white newspaper clipping photo, coarse halftone newsprint dots, faded archival ink on rough paper, zero color, vintage press camera look. Candid medium shot of two Black Ethiopian siblings with rich dark skin peeking playfully around a wooden porch doorway—a 10-year-old Black Ethiopian boy with short natural black hair in a vintage knit sweater putting a finger to his lips, while his 8-year-old Black Ethiopian sister with beaded braids in a buttoned cardigan covers her mouth giggling",
+      "video_prompt": "Aged 1950s black and white archival newsreel motion, subtle flicker, the 8-year-old sister leans forward suppressing a laugh while her 10-year-old brother grins and nudges her playfully",
       "ken_burns": {
         "mode": "zoom_in",
-        "zoom_end": 1.1
+        "zoom_end": 1.07
       }
     },
     {
       "id": "shot_04",
-      "shot_type": "medium",
-      "duration_sec": 7.66,
+      "shot_type": "insert_closeup",
+      "duration_sec": 10.5,
       "seed": 1004,
       "uses_character": true,
-      "reason": "Reveal the theme of inherited wisdom—showing her confident, unmeasured movements reinforces that craft lives in memory, not scales.",
-      "narration_am": "የሚዛን መለኪያ አትፈልግም። ልኬቷ የዓመታት ልምድና ከእናቷ የወረሰችው ትዕግሥት ነው።",
+      "characters_in_shot": ["mother_v1", "narrator_boy_v1", "sister_v1"],
+      "reason": "Show the family's hands sorting spices together in raw documentary press-photo style.",
+      "narration_am": "ኮረሪማ፣ ጤና አዳምና ጥቁር አዝሙድ ስትመርጥ፣ እኛም 'እናግዝሽ' ብለን እጃችንን እንከታለን—እህቴ ግን ከመለየት ይልቅ መበተን ትቀድማለች።",
       "subtitle_en": [
-        "She never needs a measuring scale.",
-        "Years of patience guide her hands."
+        "We rush to help sort korerima, rue, and black cumin—",
+        "though my sister spills more than she sorts."
       ],
-      "image_prompt": "Medium centered shot of the Ethiopian mother in her white netela scooping a handful of fragrant spices from a clay bowl into a woven basket, calm focused expression, warm sunlit courtyard wall softly blurred behind her",
-      "video_prompt": "Gentle slow dolly-in, the woman slowly lifts a small handful of spices and lets them fall softly into the basket",
+      "image_prompt": "Scanned 1950s old black and white newspaper photo, coarse halftone dot texture on aged newsprint paper, faded black ink, zero color, soft vintage lens. Overhead documentary close-up of three pairs of dark-skinned hands over a woven grass sefed tray filled with korerima pods, rue leaves, and black cumin seeds—the Black Ethiopian mother's hands sorting beside her 10-year-old son's hands and her 8-year-old daughter's smaller hands scooping spices, a few seeds scattered on the wooden table",
+      "video_prompt": "Aged 1950s black and white archival newsreel motion, fixed overhead camera, the mother's hands sort smoothly while her son and daughter scoop enthusiastically and spill a few seeds",
       "ken_burns": {
-        "mode": "zoom_out",
-        "zoom_end": 1.08
+        "mode": "zoom_in",
+        "zoom_end": 1.09
       }
     },
     {
       "id": "shot_05",
-      "shot_type": "closeup",
-      "duration_sec": 8.06,
+      "shot_type": "medium_closeup",
+      "duration_sec": 9.0,
       "seed": 1005,
-      "uses_character": false,
-      "reason": "Create a sensory midpoint beat using heat, motion, and rising aroma smoke to pace the middle of the film.",
-      "narration_am": "በምጣድ ላይ በቀስታ ስትቆላቸው፣ ቀረፋውና ነጭ አዝሙዱ ሞቅ ያለ ሽታ ያወጣሉ።",
+      "uses_character": true,
+      "characters_in_shot": ["narrator_boy_v1", "sister_v1"],
+      "reason": "Capture the playful chili-smoke sneeze as an authentic candid old press photo.",
+      "narration_am": "ቅመሙ በምጣድ ላይ ሲቆላ፣ ሞቅ ያለው ሽታና ጭስ ጓሮውን ይሞላዋል፤ እህቴም በበርበሬው ሽታ ስታስነጥስ ቤቱ በሳቅ ይደምቃል።",
       "subtitle_en": [
-        "Toasting slowly on the clay griddle,",
-        "cinnamon and cumin release warm aroma."
+        "As spices toast on the clay griddle, warm smoke rises—",
+        "one big sneeze from my sister fills the yard with laughter."
       ],
-      "image_prompt": "Close-up centered on a dark clay metade griddle over glowing charcoal, cinnamon sticks, fenugreek, and cumin seeds toasting gently, thin curls of backlit aromatic smoke rising through golden morning sunbeams",
-      "video_prompt": "Static camera, delicate ribbons of white aromatic smoke rise slowly through golden rays of light while a wooden spoon gently stirs the toasting spices",
+      "image_prompt": "Scanned 1950s old black and white gazette newspaper photo, coarse halftone newsprint grain, faded archival ink, zero color, imperfect vintage press camera focus. Candid medium shot across a dark clay metade griddle with toasting spices sending up pale curls of smoke; behind the smoke, the 8-year-old Black Ethiopian girl with rich dark skin and beaded braids scrunches her nose mid-sneeze while her 10-year-old Black Ethiopian brother laughs and waves the smoke away",
+      "video_prompt": "Aged 1950s black and white archival newsreel motion, static camera, pale ribbons of smoke rise from the clay griddle as the sister sneezes cutely and both brother and sister laugh",
       "ken_burns": {
         "mode": "pan_up",
         "zoom_end": 1.07
@@ -150,17 +169,18 @@
     {
       "id": "shot_06",
       "shot_type": "medium_closeup",
-      "duration_sec": 9.24,
+      "duration_sec": 9.5,
       "seed": 1006,
       "uses_character": true,
-      "reason": "Deliver the emotional heart of the story—her proverb lands strongest when the audience sees her warm expression up close.",
-      "narration_am": "እየተናፈሰችም ፈገግ ትላለች። 'ጥሩ ምግብ በችኮላ አይሠራም' የምትለው ቃል አሁንም በጆሮዬ ያቃጭላል።",
+      "characters_in_shot": ["mother_v1", "sister_v1"],
+      "reason": "Deliver the emotional heart of the story with an intimate, weathered vintage portrait feel.",
+      "narration_am": "እናታችን በነጠላዋ ጫፍ ጉንጯን እየጠረገች ፈገግ ትላለች። 'ጥሩ ምግብ በችኮላ አይሠራም' የምትለው ቃል ዛሬም በልባችን አለ።",
       "subtitle_en": [
-        "She smiles: 'Good food is never rushed.'",
-        "Those words still echo in my ears."
+        "Smiling, Mother wipes her cheek with her netela:",
+        "'Good food is never rushed,' she tells us softly."
       ],
-      "image_prompt": "Medium close-up centered portrait of the Ethiopian mother in her late 50s wearing her white netela, soft warm smile, golden rim light catching wisps of steam around her shoulders, intimate eye-level framing",
-      "video_prompt": "Very slow push-in, the woman blinks gently and her warm smile deepens subtly as soft curls of steam drift past in the warm light",
+      "image_prompt": "Scanned 1950s old black and white newspaper portrait photo, visible coarse halftone dots on rough aged newsprint paper, faded low-contrast ink, zero color, soft vintage lens. Candid medium close-up of the beautiful Black Ethiopian mother with rich dark skin and neat shuruba braids wearing her embroidered habesha kemis, smiling warmly as she dabs a smudge of spice off her 8-year-old Black Ethiopian daughter's cheek with the corner of her netela",
+      "video_prompt": "Aged 1950s black and white archival newsreel motion, very slow push-in, the mother gently wipes her daughter's cheek with a loving smile while the little girl giggles",
       "ken_burns": {
         "mode": "zoom_in",
         "zoom_end": 1.07
@@ -169,17 +189,18 @@
     {
       "id": "shot_07",
       "shot_type": "insert_closeup",
-      "duration_sec": 8.52,
+      "duration_sec": 9.0,
       "seed": 1007,
-      "uses_character": false,
-      "reason": "Provide a bold visual climax—the vivid crimson of freshly ground berbere captures the beauty and energy of the finished craft.",
-      "narration_am": "ቀዩ በርበሬ ሲደቅ፣ ቀለሙ የፀሐይ መጥለቂያን ይመስላል—ድካም ሳይሆን ፍቅር የታሸበት።",
+      "uses_character": true,
+      "characters_in_shot": ["mother_v1", "narrator_boy_v1"],
+      "reason": "Show the mother teaching her son in raw, tactile archival print detail.",
+      "narration_am": "ቀዩ በርበሬ ሲደቅ፣ ቀለሙ የፀሐይ መጥለቂያን ይመስላል—እጇን በእጃችን ላይ አሳርፋ፣ የትዕግሥትን ሚስጥር ታስተምረናለች።",
       "subtitle_en": [
-        "Ground berbere glows like a sunset—",
-        "not born of toil, but steeped in love."
+        "Fresh berbere glows like a sunset—",
+        "guiding our hands, she teaches us the secret of patience."
       ],
-      "image_prompt": "Extreme close-up centered on rich deep crimson berbere spice powder heaped in a rustic wooden bowl, a wooden spoon lifting a small mound of glowing red spice catching warm afternoon sunbeams, fine spice dust in the air",
-      "video_prompt": "Locked-off macro camera, fine crimson berbere powder falls slowly from a wooden spoon into the mound below, tiny sunlit motes drifting gently",
+      "image_prompt": "Scanned 1950s old black and white newspaper photo, coarse halftone newsprint dot pattern, faded black ink on rough paper, zero color, vintage documentary lens. Close-up of ground berbere spice powder heaped in a rustic wooden bowl, the Black Ethiopian mother's dark-skinned hand gently guiding her 10-year-old Black Ethiopian son's smaller hand around a wooden spoon lifting a mound of spice",
+      "video_prompt": "Aged 1950s black and white archival newsreel motion, locked-off camera, guided by his mother's hand, the boy slowly tips the wooden spoon as spice powder falls softly into the bowl",
       "ken_burns": {
         "mode": "zoom_out",
         "zoom_end": 1.08
@@ -188,17 +209,18 @@
     {
       "id": "shot_08",
       "shot_type": "closeup",
-      "duration_sec": 7.87,
+      "duration_sec": 8.0,
       "seed": 1008,
-      "uses_character": false,
-      "reason": "Transition from preparation to preservation—filling the glass jar turns ephemeral work into a gift that travels with her children.",
-      "narration_am": "እያንዳንዱን ማሰሮ በጥንቃቄ ስትሞላ፣ ለልጆቿ የቤትን ሙቀት እያስቀመጠች ነው።",
+      "uses_character": true,
+      "characters_in_shot": ["mother_v1", "narrator_boy_v1", "sister_v1"],
+      "reason": "Document the family packing the glass jars together like a classic Ethiopian feature photo.",
+      "narration_am": "እያንዳንዱን ማሰሮ አብረን ስንሞላ፣ የቤታችንን ሙቀትና ፍቅር ለነገ እያስቀመጥን ነበር።",
       "subtitle_en": [
-        "Filling each glass jar with care,",
-        "she packs the warmth of home for us."
+        "Filling each glass jar side by side,",
+        "we pack the warmth and love of home."
       ],
-      "image_prompt": "Close-up centered on the mother's hands carefully spooning vibrant red berbere and golden shiro into clean transparent glass jars lined up on a sunlit wooden table, warm amber glow through the glass",
-      "video_prompt": "Slow gentle pan across the glass jars as her hand carefully seals a wooden lid onto the center jar",
+      "image_prompt": "Scanned 1950s old black and white newspaper clipping photo, visible coarse halftone dots on aged newsprint paper, low-contrast archival ink, zero color, soft vintage press camera focus. Close-up of glass jars filled with dark berbere and light shiro lined up on a wooden table, the Black Ethiopian mother's hands spooning spice into one jar while her 10-year-old Black Ethiopian son presses a wooden lid onto the next and his 8-year-old Black Ethiopian sister leans her chin on the table watching proudly",
+      "video_prompt": "Aged 1950s black and white archival newsreel motion, slow gentle pan across the glass jars as the boy presses a wooden lid onto the center jar and his little sister smiles",
       "ken_burns": {
         "mode": "pan_left",
         "zoom_end": 1.06
@@ -207,17 +229,18 @@
     {
       "id": "shot_09",
       "shot_type": "medium_wide",
-      "duration_sec": 8.64,
+      "duration_sec": 9.0,
       "seed": 1009,
       "uses_character": true,
-      "reason": "Widen back out as the day softens to sunset, bridging her quiet courtyard to viewers living far from home.",
-      "narration_am": "ከተማው ቢቀየርም፣ እኛም ወደ ሩቅ ብንሄድም፣ ይህ ሽታ ሁልጊዜ ወደ ቤት ይመልሰናል።",
+      "characters_in_shot": ["mother_v1", "narrator_boy_v1", "sister_v1"],
+      "reason": "Frame the mother, son, and daughter like a treasured vintage family photograph printed in an old gazette.",
+      "narration_am": "ፀሐይ ስትጠልቅ፣ እኔንና እህቴን አቅፋ ስትቀመጥ፣ የትም ብንሄድ ይህ ሽታ ሁልጊዜ ወደ ቤት እንደሚመልሰን እናውቃለን።",
       "subtitle_en": [
-        "Cities change and we travel far,",
-        "yet this scent always brings us home."
+        "At sunset, wrapped in her arms, we know—",
+        "no matter how far we go, this scent brings us home."
       ],
-      "image_prompt": "Medium-wide centered shot of the Ethiopian mother standing peacefully by the wooden courtyard table in late afternoon golden light, warm glow illuminating the sealed jars of berbere and shiro in front of her",
-      "video_prompt": "Slow gentle pull-back, the mother rests her hands peacefully on the table and looks toward the warm sunset light filtering into the courtyard",
+      "image_prompt": "Scanned 1950s old black and white Ethiopian gazette family portrait photo, coarse halftone dot texture on rough aged newsprint paper, faded archival ink, zero color, soft vintage lens. Medium-wide shot of the beautiful Black Ethiopian mother with rich dark skin wearing her embroidered habesha kemis and netela, sitting on the wooden courtyard bench with her arms wrapped around her 10-year-old Black Ethiopian son on one side and her 8-year-old Black Ethiopian daughter on the other, sealed glass jars of berbere and shiro on the table in front of them",
+      "video_prompt": "Aged 1950s black and white archival newsreel motion, slow gentle pull-back as the mother kisses the top of her daughter's head and looks peacefully ahead with her son and daughter nestled close",
       "ken_burns": {
         "mode": "zoom_out",
         "zoom_end": 1.08
@@ -226,17 +249,18 @@
     {
       "id": "shot_10",
       "shot_type": "closeup",
-      "duration_sec": 6.96,
+      "duration_sec": 6.5,
       "seed": 1010,
-      "uses_character": false,
-      "reason": "End on a quiet visual motif—her hands resting beside the finished jar ties the title back to the final spoken line.",
-      "narration_am": "የእናት እጅ ጣዕም ብቻ አይደለም፤ ከትውልድ ወደ ትውልድ የሚተላለፍ ትዝታ ነው።",
+      "uses_character": true,
+      "characters_in_shot": ["mother_v1", "narrator_boy_v1", "sister_v1"],
+      "reason": "Close on an iconic archival still of mother, son, and daughter's hands together.",
+      "narration_am": "የእናት እጅ ጣዕም ብቻ አይደለም፤ እኔና እህቴ ከእርሷ የወረስነው የዘላለም ትዝታ ነው።",
       "subtitle_en": [
         "A mother's hands give more than taste;",
-        "they pass memory across generations."
+        "they are the memory my sister and I carry forever."
       ],
-      "image_prompt": "Poetic close-up centered on a single glass jar of deep red berbere and a small bowl of golden shiro resting on a rustic wooden table in warm sunset light, the mother's hand resting softly beside the jar, serene shallow depth of field",
-      "video_prompt": "Very slow pull-back with soft golden dust motes drifting across the warm beam of evening light, peaceful stillness",
+      "image_prompt": "Scanned 1950s old black and white newspaper photograph, visible coarse halftone dot screen on aged rough newsprint paper, faded archival ink, zero color, soft vintage focus. Poetic close-up of a glass jar of berbere and a small bowl of shiro on a rustic wooden table, the Black Ethiopian mother's dark-skinned hand resting softly beside the jar with her 10-year-old son's and 8-year-old daughter's smaller dark-skinned hands resting gently on top of hers",
+      "video_prompt": "Aged 1950s black and white archival newsreel motion, subtle print grain and flicker, very slow pull-back on the three hands resting peacefully beside the jar",
       "ken_burns": {
         "mode": "zoom_out",
         "zoom_end": 1.06
@@ -245,9 +269,9 @@
   ],
   "end_card": {
     "duration_sec": 3.0,
-    "title": "የእናት እጅ — A Mother's Hands",
+    "title": "A Mother's Hands",
     "ai_disclosure": "Made with AI · Gemini 3.8 Flash · FLUX.2 klein · Wan 2.2 · ACE-Step 1.5",
-    "background_hex": "#1B120E",
-    "text_hex": "#F5EAD8"
+    "background_hex": "#1A1917",
+    "text_hex": "#DCD6C8"
   }
 }
