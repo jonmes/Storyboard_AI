@@ -32,6 +32,7 @@ def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None, force: b
         dur = shot.duration_sec
         params = {"backend": backend.name, "motion": shot.video_prompt, "duration": dur}
         h = hash_inputs({"keyframe": str(kf), "motion": shot.video_prompt, "duration": dur,
+                        "ken_burns": shot.ken_burns.model_dump() if hasattr(shot.ken_burns, "model_dump") else shot.ken_burns,
                         "backend": backend.name})
         if (not force) and is_cached(out, h):
             console.print(f"[cyan]cached[/cyan] {shot.id}")
@@ -39,7 +40,7 @@ def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None, force: b
         t0 = time.time()
         try:
             with timed_call("shots", shot.id, backend.name, params, str(out)):
-                backend.generate(kf, shot.video_prompt, dur, out)
+                backend.generate(kf, shot.video_prompt, dur, out, ken_burns=shot.ken_burns)
             write_meta(out, h, {"stage": "shots", "backend": backend.name})
             console.print(f"[green]ok[/green] {shot.id} ({time.time()-t0:.1f}s) via {backend.name}")
         except Exception as exc:  # noqa: BLE001

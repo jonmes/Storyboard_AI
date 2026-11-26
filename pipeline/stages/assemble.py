@@ -211,11 +211,7 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
         _make_endcard_clip(ec_png, ec_clip, sb.end_card.duration_sec)
         clips.append(ec_clip)
         picture = tmp / "picture.mp4"
-        durations = [max(sh.duration_sec, _audio_duration(NARRATION_DIR / f"{sh.id}.wav")) for sh in sb.shots] + [sb.end_card.duration_sec]
-        try:
-            _concat_clips_xfade(clips, durations, picture, fade=0.5)
-        except Exception:  # noqa: BLE001
-            _concat_clips(clips, picture)
+        _concat_clips(clips, picture)
 
         # 2. narration + score
         narration = _build_narration(sb.shots, tmp, total_dur)
