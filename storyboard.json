@@ -92,9 +92,7 @@
       "duration_sec": 9.5,
       "seed": 1002,
       "uses_character": true,
-      "characters_in_shot": [
-        "mother_v1"
-      ],
+      "characters_in_shot": ["mother_v1"],
       "reason": "Introduce the mother in her traditional habesha kemis as a timeless archival newspaper photograph.",
       "narration_am": "ጓሮ ስንወጣ፣ እናታችን በጥበብ ያጌጠ የሀበሻ ቀሚሷን ለብሳ፣ በማለዳው ፀሐይ ውስጥ ደምቃ እናገኛታለን።",
       "subtitle_en": [
@@ -114,10 +112,7 @@
       "duration_sec": 8.5,
       "seed": 1003,
       "uses_character": true,
-      "characters_in_shot": [
-        "narrator_boy_v1",
-        "sister_v1"
-      ],
+      "characters_in_shot": ["narrator_boy_v1", "sister_v1"],
       "reason": "Capture the candid archival charm of the boy and his little sister sneaking out to surprise their mother.",
       "narration_am": "እኔና እህቴ ሳታየን ቀስ ብለን እንቀርባለን፤ ግን የእህቴ ሳቅና ጉጉት ሁልጊዜ ያሳብቅብናል።",
       "subtitle_en": [
@@ -137,11 +132,7 @@
       "duration_sec": 10.5,
       "seed": 1004,
       "uses_character": true,
-      "characters_in_shot": [
-        "mother_v1",
-        "narrator_boy_v1",
-        "sister_v1"
-      ],
+      "characters_in_shot": ["mother_v1", "narrator_boy_v1", "sister_v1"],
       "reason": "Show the family's hands sorting spices together in raw documentary press-photo style.",
       "narration_am": "ኮረሪማ፣ ጤና አዳምና ጥቁር አዝሙድ ስትመርጥ፣ እኛም 'እናግዝሽ' ብለን እጃችንን እንከታለን—እህቴ ግን ከመለየት ይልቅ መበተን ትቀድማለች።",
       "subtitle_en": [
@@ -161,17 +152,14 @@
       "duration_sec": 9.0,
       "seed": 1005,
       "uses_character": true,
-      "characters_in_shot": [
-        "narrator_boy_v1",
-        "sister_v1"
-      ],
+      "characters_in_shot": ["narrator_boy_v1", "sister_v1"],
       "reason": "Capture the playful chili-smoke sneeze as an authentic candid old press photo.",
       "narration_am": "ቅመሙ በምጣድ ላይ ሲቆላ፣ ሞቅ ያለው ሽታና ጭስ ጓሮውን ይሞላዋል፤ እህቴም በበርበሬው ሽታ ስታስነጥስ ቤቱ በሳቅ ይደምቃል።",
       "subtitle_en": [
         "As spices toast on the clay griddle, warm smoke rises—",
         "one big sneeze from my sister fills the yard with laughter."
       ],
-      "image_prompt": "Scanned 1950s old black and white gazette newspaper photo, coarse halftone newsprint grain, faded archival ink, zero color, imperfect vintage press camera focus. Candid medium shot across a dark clay metade griddle with toasting spices sending up pale curls of smoke; behind the smoke, the 8-year-old Black Ethiopian girl with rich dark skin and beaded braids scrunches her nose mid-sneeze while her 10-year-old Black Ethiopian brother laughs and waves the smoke away A small clay coffee pot (jebena) sits beside them.",
+      "image_prompt": "Scanned 1950s old black and white gazette newspaper photo, coarse halftone newsprint grain, faded archival ink, zero color, imperfect vintage press camera focus. Candid medium shot across a dark clay metade griddle with toasting spices sending up pale curls of smoke; behind the smoke, the 8-year-old Black Ethiopian girl with rich dark skin and beaded braids scrunches her nose mid-sneeze while her 10-year-old Black Ethiopian brother laughs and waves the smoke away",
       "video_prompt": "Aged 1950s black and white archival newsreel motion, static camera, pale ribbons of smoke rise from the clay griddle as the sister sneezes cutely and both brother and sister laugh",
       "ken_burns": {
         "mode": "pan_up",
@@ -184,10 +172,7 @@
       "duration_sec": 9.5,
       "seed": 1006,
       "uses_character": true,
-      "characters_in_shot": [
-        "mother_v1",
-        "sister_v1"
-      ],
+      "characters_in_shot": ["mother_v1", "sister_v1"],
       "reason": "Deliver the emotional heart of the story with an intimate, weathered vintage portrait feel.",
       "narration_am": "እናታችን በነጠላዋ ጫፍ ጉንጯን እየጠረገች ፈገግ ትላለች። 'ጥሩ ምግብ በችኮላ አይሠራም' የምትለው ቃል ዛሬም በልባችን አለ።",
       "subtitle_en": [
@@ -207,10 +192,7 @@
       "duration_sec": 9.0,
       "seed": 1007,
       "uses_character": true,
-      "characters_in_shot": [
-        "mother_v1",
-        "narrator_boy_v1"
-      ],
+      "characters_in_shot": ["mother_v1", "narrator_boy_v1"],
       "reason": "Show the mother teaching her son in raw, tactile archival print detail.",
       "narration_am": "ቀዩ በርበሬ ሲደቅ፣ ቀለሙ የፀሐይ መጥለቂያን ይመስላል—እጇን በእጃችን ላይ አሳርፋ፣ የትዕግሥትን ሚስጥር ታስተምረናለች።",
       "subtitle_en": [
@@ -230,11 +212,7 @@
       "duration_sec": 8.0,
       "seed": 1008,
       "uses_character": true,
-      "characters_in_shot": [
-        "mother_v1",
-        "narrator_boy_v1",
-        "sister_v1"
-      ],
+      "characters_in_shot": ["mother_v1", "narrator_boy_v1", "sister_v1"],
       "reason": "Document the family packing the glass jars together like a classic Ethiopian feature photo.",
       "narration_am": "እያንዳንዱን ማሰሮ አብረን ስንሞላ፣ የቤታችንን ሙቀትና ፍቅር ለነገ እያስቀመጥን ነበር።",
       "subtitle_en": [
@@ -254,11 +232,7 @@
       "duration_sec": 9.0,
       "seed": 1009,
       "uses_character": true,
-      "characters_in_shot": [
-        "mother_v1",
-        "narrator_boy_v1",
-        "sister_v1"
-      ],
+      "characters_in_shot": ["mother_v1", "narrator_boy_v1", "sister_v1"],
       "reason": "Frame the mother, son, and daughter like a treasured vintage family photograph printed in an old gazette.",
       "narration_am": "ፀሐይ ስትጠልቅ፣ እኔንና እህቴን አቅፋ ስትቀመጥ፣ የትም ብንሄድ ይህ ሽታ ሁልጊዜ ወደ ቤት እንደሚመልሰን እናውቃለን።",
       "subtitle_en": [
@@ -278,11 +252,7 @@
       "duration_sec": 6.5,
       "seed": 1010,
       "uses_character": true,
-      "characters_in_shot": [
-        "mother_v1",
-        "narrator_boy_v1",
-        "sister_v1"
-      ],
+      "characters_in_shot": ["mother_v1", "narrator_boy_v1", "sister_v1"],
       "reason": "Close on an iconic archival still of mother, son, and daughter's hands together.",
       "narration_am": "የእናት እጅ ጣዕም ብቻ አይደለም፤ እኔና እህቴ ከእርሷ የወረስነው የዘላለም ትዝታ ነው።",
       "subtitle_en": [
