@@ -18,3 +18,4 @@ Retries with backoff (`pipeline/common/retry.py`); per-shot isolation; video bac
 ## Backends
 - Video: `pipeline/backends/video.py` (Wan HTTP or Ken Burns)
 - Music: `pipeline/backends/music.py` (ACE-Step HTTP or silent fallback)
+- Narration: 3-tier TTS chain (gemini-3.8-flash-tts -> gemini-3.8-flash-lite-tts -> edge-tts), hash-cached, 22s RPM pacing, daily-quota fail-fast.
