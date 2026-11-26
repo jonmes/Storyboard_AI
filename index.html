@@ -323,17 +323,17 @@
     <div class="film-grid">
       <div>
         <div class="frame v" id="frame-v">
-          <video id="vid-v" controls playsinline preload="metadata" src="../outputs/final/film_9x16.mp4"></video>
+          <video id="vid-v" controls playsinline preload="metadata" src="https://github.com/jonmes/Storyboard_AI/outputs/final/film_9x16.mp4"></video>
           <div class="missing"><span>Vertical cut not rendered yet</span><code>make film</code></div>
         </div>
-        <div class="cap"><strong>9:16 · Vertical</strong><a href="../outputs/final/film_9x16.mp4" download>Download MP4</a></div>
+        <div class="cap"><strong>9:16 · Vertical</strong><a href="https://github.com/jonmes/Storyboard_AI/outputs/final/film_9x16.mp4" download>Download MP4</a></div>
       </div>
       <div>
         <div class="frame h" id="frame-h">
-          <video id="vid-h" controls playsinline preload="metadata" src="../outputs/final/film_16x9.mp4"></video>
+          <video id="vid-h" controls playsinline preload="metadata" src="https://github.com/jonmes/Storyboard_AI/outputs/final/film_16x9.mp4"></video>
           <div class="missing"><span>Horizontal cut not rendered yet</span><code>make film</code></div>
         </div>
-        <div class="cap"><strong>16:9 · Horizontal</strong><a href="../outputs/final/film_16x9.mp4" download>Download MP4</a></div>
+        <div class="cap"><strong>16:9 · Horizontal</strong><a href="https://github.com/jonmes/Storyboard_AI/outputs/final/film_16x9.mp4" download>Download MP4</a></div>
         <div class="facts" id="facts"></div>
       </div>
     </div>
@@ -389,7 +389,7 @@
         <h3 id="score-title">Instrumental underscore</h3>
         <p id="score-caption"></p>
         <div class="meta" id="score-chips"></div>
-        <audio controls preload="none" src="../outputs/music/score.wav"></audio>
+        <audio controls preload="none" src="https://github.com/jonmes/Storyboard_AI/outputs/music/score.wav"></audio>
       </div>
       <div>
         <div class="cue-list" id="cue-list"></div>
@@ -471,14 +471,14 @@
     </div>
 
     <div class="docs">
-      <a class="doc" href="../README.md"><b>README.md</b><span>One-command run, cost</span></a>
-      <a class="doc" href="../ARCHITECTURE.md"><b>ARCHITECTURE.md</b><span>Stages, contracts, caching</span></a>
-      <a class="doc" href="../DESIGN.md"><b>DESIGN.md</b><span>Audience &amp; user tests</span></a>
-      <a class="doc" href="../EXPERIMENTS.md"><b>EXPERIMENTS.md</b><span>Hypothesis → change → result</span></a>
-      <a class="doc" href="../FAILURES.md"><b>FAILURES.md</b><span>What broke and what fixed it</span></a>
-      <a class="doc" href="../COSTS.md"><b>COSTS.md</b><span>Latency &amp; GPU minutes</span></a>
-      <a class="doc" href="../ETHICS.md"><b>ETHICS.md</b><span>Consent &amp; licences</span></a>
-      <a class="doc" href="../storyboard.json"><b>storyboard.json</b><span>The contract itself</span></a>
+      <a class="doc" href="https://github.com/jonmes/Storyboard_AI/README.md"><b>README.md</b><span>One-command run, cost</span></a>
+      <a class="doc" href="https://github.com/jonmes/Storyboard_AI/ARCHITECTURE.md"><b>ARCHITECTURE.md</b><span>Stages, contracts, caching</span></a>
+      <a class="doc" href="https://github.com/jonmes/Storyboard_AI/DESIGN.md"><b>DESIGN.md</b><span>Audience &amp; user tests</span></a>
+      <a class="doc" href="https://github.com/jonmes/Storyboard_AI/EXPERIMENTS.md"><b>EXPERIMENTS.md</b><span>Hypothesis → change → result</span></a>
+      <a class="doc" href="https://github.com/jonmes/Storyboard_AI/FAILURES.md"><b>FAILURES.md</b><span>What broke and what fixed it</span></a>
+      <a class="doc" href="https://github.com/jonmes/Storyboard_AI/COSTS.md"><b>COSTS.md</b><span>Latency &amp; GPU minutes</span></a>
+      <a class="doc" href="https://github.com/jonmes/Storyboard_AI/ETHICS.md"><b>ETHICS.md</b><span>Consent &amp; licences</span></a>
+      <a class="doc" href="https://github.com/jonmes/Storyboard_AI/storyboard.json"><b>storyboard.json</b><span>The contract itself</span></a>
     </div>
   </section>
 </main>
@@ -574,7 +574,7 @@
     $("#dateline").textContent = `Addis Ababa · ${meta.language || "am-ET"} · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
 
     /* timings: each shot lasts max(storyboard duration, narration audio) as in assembly */
-    const narrDur = await Promise.all(shots.map(s => audioDuration(`${ROOT}outputs/narration/${s.id}.wav`)));
+    const narrDur = await Promise.all(shots.map(s => audioDuration(`https://github.com/jonmes/Storyboard_AI/outputs/narration/${s.id}.wav`)));
     let cum = 0;
     const timing = shots.map((s, i) => { const d = Math.max(s.duration_sec || 0, narrDur[i] || 0); const t = { start: cum, dur: d }; cum += d; return t; });
     const endDur = end.duration_sec || 3;
@@ -619,7 +619,7 @@
     shots.forEach((s, i) => {
       track.append(h("div", {
         class: "seg", title: `${s.id} · ${fmtT(timing[i].start)}–${fmtT(timing[i].start + timing[i].dur)}`,
-        style: `flex:${timing[i].dur};background-image:url(${ROOT}outputs/keyframes/${s.id}.png)`,
+        style: `flex:${timing[i].dur};background-image:url(https://github.com/jonmes/Storyboard_AI/outputs/keyframes/${s.id}.png)`,
         onclick: () => document.getElementById(s.id).scrollIntoView({ behavior: "smooth", block: "center" })
       }, h("span", { text: String(i + 1).padStart(2, "0") })));
     });
@@ -641,9 +641,9 @@
     shots.forEach((s, i) => {
       const n = String(i + 1).padStart(2, "0");
       const media = h("div", { class: "media" });
-      const img = h("img", { alt: `Keyframe for shot ${n}: ${s.reason || ""}`, loading: "lazy", src: `${ROOT}outputs/keyframes/${s.id}.png` });
+      const img = h("img", { alt: `Keyframe for shot ${n}: ${s.reason || ""}`, loading: "lazy", src: `https://github.com/jonmes/Storyboard_AI/outputs/keyframes/${s.id}.png` });
       img.onerror = () => { img.remove(); media.prepend(h("div", { class: "noimg", text: "Keyframe not generated yet · make film" })); };
-      const clip = h("video", { muted: "", loop: "", playsinline: "", preload: "none", src: `${ROOT}outputs/shots/${s.id}.mp4` });
+      const clip = h("video", { muted: "", loop: "", playsinline: "", preload: "none", src: `https://github.com/jonmes/Storyboard_AI/outputs/shots/${s.id}.mp4` });
       clip.muted = true;
       let clipOk = true;
       clip.onerror = () => { clipOk = false; clip.remove(); };
@@ -655,7 +655,7 @@
 
       const narrBtn = h("button", { class: "btn solid", type: "button" });
       narrBtn.innerHTML = playIcon + "Narration";
-      const narrUrl = `${ROOT}outputs/narration/${s.id}.wav`;
+      const narrUrl = `https://github.com/jonmes/Storyboard_AI/outputs/narration/${s.id}.wav`;
       if (!narrDur[i]) narrBtn.disabled = true;
       narrBtn.addEventListener("click", () => {
         if (currentBtn === narrBtn) { stopAudio(); return; }
@@ -742,11 +742,11 @@
 
     /* pipeline stages */
     const STAGES = [
-      ["narration", "Narration", "outputs/narration/*.wav"],
-      ["keyframes", "Keyframes", "outputs/keyframes/*.png"],
-      ["shots", "Moving shots", "outputs/shots/*.mp4"],
-      ["music", "Music", "outputs/music/score.wav"],
-      ["assemble", "Assembly", "outputs/final/*.mp4 + .srt"],
+      ["narration", "Narration", "https://github.com/jonmes/Storyboard_AI/outputs/narration/*.wav"],
+      ["keyframes", "Keyframes", "https://github.com/jonmes/Storyboard_AI/outputs/keyframes/*.png"],
+      ["shots", "Moving shots", "https://github.com/jonmes/Storyboard_AI/outputs/shots/*.mp4"],
+      ["music", "Music", "https://github.com/jonmes/Storyboard_AI/outputs/music/score.wav"],
+      ["assemble", "Assembly", "https://github.com/jonmes/Storyboard_AI/outputs/final/*.mp4 + .srt"],
     ];
     const flow = $("#flow");
     STAGES.forEach(([key, name, out], i) => {
