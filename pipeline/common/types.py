@@ -4,63 +4,80 @@ from typing import List, Optional
 from pydantic import BaseModel, Field
 
 
-class KeyframeSpec(BaseModel):
-    prompt: str
-    negative: Optional[str] = None
-    seed: Optional[int] = None
-    referenceImages: List[str] = Field(default_factory=list)
+class Meta(BaseModel):
+    title_am: str
+    title_en: str
+    language: str = "am-ET"
+    target_duration_sec: float = 75.0
+    fps: int = 24
+    audience: str = ""
+    intent: str = ""
+    likeness_consent_mode: str = "stylized_fictional_tribute"
 
 
-class MotionSpec(BaseModel):
-    prompt: str = ""
-    duration: float = 5.0
+class CharacterRef(BaseModel):
+    id: str = "mother_v1"
+    seed: int = 4201
+    description: str = ""
+    reference_sheet_prompt: str = ""
 
 
-class NarrationSpec(BaseModel):
-    text: str
-    voice: str = "default"
-    style: str = "calm, warm, unhurried"
+class NarrationConfig(BaseModel):
+    model: str = "gemini-3.8-flash-tts"
+    voice_name: str = "Kore"
+    style_instruction: str = ""
+
+
+class MusicCue(BaseModel):
+    id: str
+    start_sec: float
+    end_sec: float
+    purpose: str = ""
+
+
+class MusicSpec(BaseModel):
+    model: str = "ace-step-1.5"
+    seed: int = 8801
+    duration_sec: float = 78.0
+    bpm: int = 72
+    key: str = "D minor"
+    instrumental: bool = True
+    caption: str = ""
+    cues: List[MusicCue] = Field(default_factory=list)
+
+
+class KenBurns(BaseModel):
+    mode: str = "zoom_in"
+    zoom_end: float = 1.08
 
 
 class Shot(BaseModel):
     id: str
-    reason: str
-    duration: float
-    shotType: str
-    keyframe: KeyframeSpec
-    motion: MotionSpec = Field(default_factory=MotionSpec)
-    narration: NarrationSpec
-    subtitle: Optional[str] = None
+    shot_type: str = ""
+    duration_sec: float
+    seed: int = 0
+    uses_character: bool = False
+    reason: str = ""
+    narration_am: str
+    subtitle_en: List[str] = Field(default_factory=list)
+    image_prompt: str
+    video_prompt: str = ""
+    ken_burns: KenBurns = Field(default_factory=KenBurns)
 
 
-class CharacterSheet(BaseModel):
-    description: str = ""
-    referenceImage: Optional[str] = None
-
-
-class MusicSpec(BaseModel):
-    caption: str
-    duration: float = 60.0
-    tempo: Optional[int] = None
-    key: Optional[str] = None
-    lyrics: Optional[str] = None
-    instrumental: bool = True
-
-
-class AssemblySpec(BaseModel):
-    loudnessTarget: float = -14.0
-    truePeak: float = -1.0
-    endCardText: str = "Made with AI"
-    endCardSeconds: float = 3.0
+class EndCard(BaseModel):
+    duration_sec: float = 3.0
+    title: str = ""
+    ai_disclosure: str = ""
+    background_hex: str = "#1B120E"
+    text_hex: str = "#F5EAD8"
 
 
 class Storyboard(BaseModel):
-    title: str
-    language: str = "am"
-    audience: str
-    intent: str
-    styleBlock: str
-    characterSheet: Optional[CharacterSheet] = None
-    shots: List[Shot]
+    meta: Meta
+    style_block: str
+    character_ref: CharacterRef = Field(default_factory=CharacterRef)
+    narration_config: NarrationConfig = Field(default_factory=NarrationConfig)
     music: MusicSpec
-    assembly: AssemblySpec = Field(default_factory=AssemblySpec)
+    shots: List[Shot]
+    end_card: EndCard = Field(default_factory=EndCard)

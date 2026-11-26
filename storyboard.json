@@ -1,146 +1,222 @@
 {
-  "title": "The Heritage Short",
-  "language": "am",
-  "audience": "General viewers who do not know the family story",
-  "intent": "Feel the warmth of a grandmother's weekly walk to the market and why it mattered.",
-  "styleBlock": "warm golden-hour light, soft film grain, hand-painted watercolour texture, earthy palette of ochre and terracotta, gentle and nostalgic, 35mm lens feel",
-  "characterSheet": {
-    "description": "An elderly Ethiopian woman, silver hair wrapped in a white netela, warm brown skin, kind eyes, simple cotton dress, carrying a woven basket",
-    "referenceImage": "reference/character.png"
+  "meta": {
+    "title_am": "የእናት እጅ",
+    "title_en": "A Mother's Hands",
+    "language": "am-ET",
+    "target_duration_sec": 75,
+    "fps": 24,
+    "audience": "Ethiopian families and diaspora relatives watching on phones (9:16) and YouTube (16:9)",
+    "intent": "Make viewers feel the quiet patience and love preserved in a family's everyday spice preparation",
+    "likeness_consent_mode": "stylized_fictional_tribute"
+  },
+  "style_block": "Warm cinematic film still, soft golden-hour Ethiopian morning light, shallow depth of field, 35mm Kodak Portra grain, terracotta and deep crimson spice palette, natural textures, centered subject composition, no text or watermarks",
+  "character_ref": {
+    "id": "mother_v1",
+    "seed": 4201,
+    "description": "Ethiopian mother in her late 50s, warm expressive eyes, gentle smile lines, wearing a simple white cotton netela draped loosely over a deep ochre dress, hair neatly wrapped in a light scarf",
+    "reference_sheet_prompt": "Character reference sheet, three views (front, three-quarter, side profile) of an Ethiopian mother in her late 50s, warm expressive eyes, gentle smile lines, wearing a white cotton netela over a deep ochre dress, light headscarf, soft natural morning light, neutral warm plaster wall background, photorealistic cinematic film grain"
+  },
+  "narration_config": {
+    "model": "gemini-3.8-flash-tts",
+    "voice_name": "Kore",
+    "style_instruction": "Calm, warm, unhurried storytelling in natural Addis Ababa Amharic, intimate and nostalgic tone with gentle pauses"
+  },
+  "music": {
+    "model": "ace-step-1.5",
+    "seed": 8801,
+    "duration_sec": 78,
+    "bpm": 72,
+    "key": "D minor",
+    "instrumental": true,
+    "caption": "Gentle acoustic Ethiopian pentatonic krar and soft warm cello underscore, intimate, nostalgic, sparse arrangement with no lead melody so voice sits clearly on top, subtle warmth, acoustic studio recording",
+    "cues": [
+      {
+        "id": "cue_1",
+        "start_sec": 0,
+        "end_sec": 21,
+        "purpose": "Soft krar arpeggios introduce quiet dawn mood under opening shots"
+      },
+      {
+        "id": "cue_2",
+        "start_sec": 21,
+        "end_sec": 56,
+        "purpose": "Warm sustained strings enter lightly as the roasting and craft build"
+      },
+      {
+        "id": "cue_3",
+        "start_sec": 56,
+        "end_sec": 75,
+        "purpose": "Return of opening krar motif, swelling gently after final line and fading cleanly on end card"
+      }
+    ]
   },
   "shots": [
     {
       "id": "shot_01",
-      "reason": "Establish where and when: the grandmother leaves home at dawn.",
-      "duration": 6,
-      "shotType": "wide",
-      "keyframe": {
-        "prompt": "Wide shot of an elderly Ethiopian woman in a white netela stepping out of a small stone house at dawn, woven basket in hand, warm golden light, dusty path, distant hills",
-        "negative": "modern buildings, cars, text, extra people",
-        "seed": 101,
-        "referenceImages": []
-      },
-      "motion": { "prompt": "She takes a slow step forward; camera gently pushes in; soft wind moves her shawl", "duration": 5 },
-      "narration": { "text": "TODO: Amharic narration for shot 1", "voice": "default", "style": "calm, warm, unhurried" },
-      "subtitle": "TODO: English subtitle for shot 1"
+      "shot_type": "establishing_wide",
+      "duration_sec": 7.0,
+      "seed": 1001,
+      "uses_character": false,
+      "reason": "Establish the place (a quiet Addis courtyard at dawn) and invite the viewer into the sensory world before introducing the character.",
+      "narration_am": "በአዲስ አበባ ማለዳ፣ ፀሐይ ገና ሳትበረታ፣ ከጓሯችን የሚነሳው የቅመም መዓዛ ቤቱን ይቀሰቅሳል።",
+      "subtitle_en": [
+        "At dawn in Addis, before the sun warms,",
+        "the scent of spices wakes our courtyard."
+      ],
+      "image_prompt": "Quiet traditional Addis Ababa family courtyard at sunrise, warm golden light slanting across a clean stone porch, woven sefed baskets filled with dried red chilies and spices centered on a low wooden table, faint morning mist",
+      "video_prompt": "Slow gentle push-in toward the courtyard table, soft sunlight shimmering, faint wisps of morning steam rising lazily in the cool air",
+      "ken_burns": { "mode": "zoom_in", "zoom_end": 1.08 }
     },
     {
       "id": "shot_02",
-      "reason": "Show the path and the rhythm of the walk.",
-      "duration": 6,
-      "shotType": "medium",
-      "keyframe": {
-        "prompt": "Medium shot of the grandmother walking along a dirt road, basket on her arm, golden light, eucalyptus trees, dust in the air",
-        "negative": "text, blur, extra people",
-        "seed": 102,
-        "referenceImages": []
-      },
-      "motion": { "prompt": "She walks steadily; camera tracks alongside; dust drifts", "duration": 5 },
-      "narration": { "text": "TODO: Amharic narration for shot 2", "voice": "default", "style": "calm, warm, unhurried" },
-      "subtitle": "TODO: English subtitle for shot 2"
+      "shot_type": "wide",
+      "duration_sec": 7.0,
+      "seed": 1002,
+      "uses_character": true,
+      "reason": "Introduce our single character in her workspace so the audience anchors her posture, clothing, and calm rhythm.",
+      "narration_am": "እናቴ በእንጨት መደብ ላይ ቁጭ ብላ፣ የበርበሬውንና የሽሮውን ቅመማ ቅመም አንድ በአንድ ታዘጋጃለች።",
+      "subtitle_en": [
+        "My mother sits on the wooden bench,",
+        "preparing berbere and shiro spices."
+      ],
+      "image_prompt": "Wide centered shot of the Ethiopian mother in her late 50s in a white netela and deep ochre dress sitting peacefully on a low wooden bench in the sunlit courtyard, surrounded by neat bowls of red chilies, chickpeas, and herbs",
+      "video_prompt": "Locked-off camera, the woman gently leans forward and sorts spices in a woven basket, soft morning breeze lightly moving the edge of her white netela",
+      "ken_burns": { "mode": "pan_right", "zoom_end": 1.06 }
     },
     {
       "id": "shot_03",
-      "reason": "Close-up on hands and basket to ground the story in objects.",
-      "duration": 5,
-      "shotType": "close-up",
-      "keyframe": {
-        "prompt": "Close-up of the grandmother's weathered hands holding a woven basket with tomatoes and greens, warm light, shallow depth of field",
-        "negative": "text, extra fingers, blur",
-        "seed": 103,
-        "referenceImages": []
-      },
-      "motion": { "prompt": "Her fingers adjust the basket; camera holds still", "duration": 4 },
-      "narration": { "text": "TODO: Amharic narration for shot 3", "voice": "default", "style": "calm, warm, unhurried" },
-      "subtitle": "TODO: English subtitle for shot 3"
+      "shot_type": "insert_closeup",
+      "duration_sec": 7.0,
+      "seed": 1003,
+      "uses_character": false,
+      "reason": "Ground the story in authentic, recognizable Ethiopian spice textures—visual specificity makes the heritage tangible and avoids face-consistency risk.",
+      "narration_am": "ኮረሪማ፣ ጤና አዳም፣ ዝንጅቢልና ጥቁር አዝሙድ—እያንዳንዱን በዓይኗ መዝና፣ በእጇ ትመርጣለች።",
+      "subtitle_en": [
+        "Korerima, rue, ginger, and black cumin—",
+        "she judges and picks each one by hand."
+      ],
+      "image_prompt": "Overhead close-up centered on weathered caring hands gently sorting dark korerima pods, fresh green rue leaves, dried ginger roots, and black cumin seeds on a woven grass sefed tray, warm side sunlight",
+      "video_prompt": "Fixed overhead camera, fingers slowly sift and turn the spice pods and herbs on the woven tray with calm precision",
+      "ken_burns": { "mode": "zoom_in", "zoom_end": 1.10 }
     },
     {
       "id": "shot_04",
-      "reason": "Arrival at the market, energy and colour.",
-      "duration": 7,
-      "shotType": "wide",
-      "keyframe": {
-        "prompt": "Wide shot of a bustling Ethiopian market, stalls with spices and produce, the grandmother entering the frame, warm morning light",
-        "negative": "text, modern signage",
-        "seed": 104,
-        "referenceImages": []
-      },
-      "motion": { "prompt": "Crowd moves gently; camera slowly pans right", "duration": 6 },
-      "narration": { "text": "TODO: Amharic narration for shot 4", "voice": "default", "style": "calm, warm, unhurried" },
-      "subtitle": "TODO: English subtitle for shot 4"
+      "shot_type": "medium",
+      "duration_sec": 7.0,
+      "seed": 1004,
+      "uses_character": true,
+      "reason": "Reveal the theme of inherited wisdom—showing her confident, unmeasured movements reinforces that craft lives in memory, not scales.",
+      "narration_am": "የሚዛን መለኪያ አትፈልግም። ልኬቷ የዓመታት ልምድና ከእናቷ የወረሰችው ትዕግሥት ነው።",
+      "subtitle_en": [
+        "She never needs a measuring scale.",
+        "Years of patience guide her hands."
+      ],
+      "image_prompt": "Medium centered shot of the Ethiopian mother in her white netela scooping a handful of fragrant spices from a clay bowl into a woven basket, calm focused expression, warm sunlit courtyard wall softly blurred behind her",
+      "video_prompt": "Gentle slow dolly-in, the woman slowly lifts a small handful of spices and lets them fall softly into the basket",
+      "ken_burns": { "mode": "zoom_out", "zoom_end": 1.08 }
     },
     {
       "id": "shot_05",
-      "reason": "Interaction: buying from a familiar seller.",
-      "duration": 6,
-      "shotType": "medium",
-      "keyframe": {
-        "prompt": "Medium shot of the grandmother smiling and handing coins to a market seller, baskets of grain around them, warm light",
-        "negative": "text, extra people",
-        "seed": 105,
-        "referenceImages": []
-      },
-      "motion": { "prompt": "She smiles and nods; seller hands back change", "duration": 5 },
-      "narration": { "text": "TODO: Amharic narration for shot 5", "voice": "default", "style": "calm, warm, unhurried" },
-      "subtitle": "TODO: English subtitle for shot 5"
+      "shot_type": "closeup",
+      "duration_sec": 7.0,
+      "seed": 1005,
+      "uses_character": false,
+      "reason": "Create a sensory midpoint beat using heat, motion, and rising aroma smoke to pace the middle of the film.",
+      "narration_am": "በምጣድ ላይ በቀስታ ስትቆላቸው፣ ቀረፋውና ነጭ አዝሙዱ ሞቅ ያለ ሽታ ያወጣሉ።",
+      "subtitle_en": [
+        "Toasting slowly on the clay griddle,",
+        "cinnamon and cumin release warm aroma."
+      ],
+      "image_prompt": "Close-up centered on a dark clay metade griddle over glowing charcoal, cinnamon sticks, fenugreek, and cumin seeds toasting gently, thin curls of backlit aromatic smoke rising through golden morning sunbeams",
+      "video_prompt": "Static camera, delicate ribbons of white aromatic smoke rise slowly through golden rays of light while a wooden spoon gently stirs the toasting spices",
+      "ken_burns": { "mode": "pan_up", "zoom_end": 1.07 }
     },
     {
       "id": "shot_06",
-      "reason": "Detail of spices to evoke memory and smell.",
-      "duration": 5,
-      "shotType": "close-up",
-      "keyframe": {
-        "prompt": "Close-up of colourful spice piles in woven bowls, berbere red and turmeric yellow, warm light, shallow depth of field",
-        "negative": "text, blur",
-        "seed": 106,
-        "referenceImages": []
-      },
-      "motion": { "prompt": "Gentle drift of camera; dust motes in light", "duration": 4 },
-      "narration": { "text": "TODO: Amharic narration for shot 6", "voice": "default", "style": "calm, warm, unhurried" },
-      "subtitle": "TODO: English subtitle for shot 6"
+      "shot_type": "medium_closeup",
+      "duration_sec": 8.0,
+      "seed": 1006,
+      "uses_character": true,
+      "reason": "Deliver the emotional heart of the story—her proverb lands strongest when the audience sees her warm expression up close.",
+      "narration_am": "እየተናፈሰችም ፈገግ ትላለች። 'ጥሩ ምግብ በችኮላ አይሠራም' የምትለው ቃል አሁንም በጆሮዬ ያቃጭላል።",
+      "subtitle_en": [
+        "She smiles: 'Good food is never rushed.'",
+        "Those words still echo in my ears."
+      ],
+      "image_prompt": "Medium close-up centered portrait of the Ethiopian mother in her late 50s wearing her white netela, soft warm smile, golden rim light catching wisps of steam around her shoulders, intimate eye-level framing",
+      "video_prompt": "Very slow push-in, the woman blinks gently and her warm smile deepens subtly as soft curls of steam drift past in the warm light",
+      "ken_burns": { "mode": "zoom_in", "zoom_end": 1.07 }
     },
     {
       "id": "shot_07",
-      "reason": "Return home at golden hour, carrying the day.",
-      "duration": 7,
-      "shotType": "medium",
-      "keyframe": {
-        "prompt": "Medium shot of the grandmother walking home at golden hour, full basket, long shadows, warm light, rural path",
-        "negative": "text, modern objects",
-        "seed": 107,
-        "referenceImages": []
-      },
-      "motion": { "prompt": "She walks slowly toward camera; light flares gently", "duration": 6 },
-      "narration": { "text": "TODO: Amharic narration for shot 7", "voice": "default", "style": "calm, warm, unhurried" },
-      "subtitle": "TODO: English subtitle for shot 7"
+      "shot_type": "insert_closeup",
+      "duration_sec": 7.0,
+      "seed": 1007,
+      "uses_character": false,
+      "reason": "Provide a bold visual climax—the vivid crimson of freshly ground berbere captures the beauty and energy of the finished craft.",
+      "narration_am": "ቀዩ በርበሬ ሲደቅ፣ ቀለሙ የፀሐይ መጥለቂያን ይመስላል—ድካም ሳይሆን ፍቅር የታሸበት።",
+      "subtitle_en": [
+        "Ground berbere glows like a sunset—",
+        "not born of toil, but steeped in love."
+      ],
+      "image_prompt": "Extreme close-up centered on rich deep crimson berbere spice powder heaped in a rustic wooden bowl, a wooden spoon lifting a small mound of glowing red spice catching warm afternoon sunbeams, fine spice dust in the air",
+      "video_prompt": "Locked-off macro camera, fine crimson berbere powder falls slowly from a wooden spoon into the mound below, tiny sunlit motes drifting gently",
+      "ken_burns": { "mode": "zoom_out", "zoom_end": 1.08 }
     },
     {
       "id": "shot_08",
-      "reason": "Ending beat: a quiet moment of rest and legacy.",
-      "duration": 6,
-      "shotType": "close-up",
-      "keyframe": {
-        "prompt": "Close-up of the grandmother sitting by her doorway, basket beside her, smiling softly, warm golden light, netela around her shoulders",
-        "negative": "text, extra people",
-        "seed": 108,
-        "referenceImages": []
-      },
-      "motion": { "prompt": "She looks off-screen and smiles; camera holds still; wind moves shawl", "duration": 5 },
-      "narration": { "text": "TODO: Amharic narration for shot 8", "voice": "default", "style": "calm, warm, unhurried" },
-      "subtitle": "TODO: English subtitle for shot 8"
+      "shot_type": "closeup",
+      "duration_sec": 7.0,
+      "seed": 1008,
+      "uses_character": false,
+      "reason": "Transition from preparation to preservation—filling the glass jar turns ephemeral work into a gift that travels with her children.",
+      "narration_am": "እያንዳንዱን ማሰሮ በጥንቃቄ ስትሞላ፣ ለልጆቿ የቤትን ሙቀት እያስቀመጠች ነው።",
+      "subtitle_en": [
+        "Filling each glass jar with care,",
+        "she packs the warmth of home for us."
+      ],
+      "image_prompt": "Close-up centered on the mother's hands carefully spooning vibrant red berbere and golden shiro into clean transparent glass jars lined up on a sunlit wooden table, warm amber glow through the glass",
+      "video_prompt": "Slow gentle pan across the glass jars as her hand carefully seals a wooden lid onto the center jar",
+      "ken_burns": { "mode": "pan_left", "zoom_end": 1.06 }
+    },
+    {
+      "id": "shot_09",
+      "shot_type": "medium_wide",
+      "duration_sec": 8.0,
+      "seed": 1009,
+      "uses_character": true,
+      "reason": "Widen back out as the day softens to sunset, bridging her quiet courtyard to viewers living far from home.",
+      "narration_am": "ከተማው ቢቀየርም፣ እኛም ወደ ሩቅ ብንሄድም፣ ይህ ሽታ ሁልጊዜ ወደ ቤት ይመልሰናል።",
+      "subtitle_en": [
+        "Cities change and we travel far,",
+        "yet this scent always brings us home."
+      ],
+      "image_prompt": "Medium-wide centered shot of the Ethiopian mother standing peacefully by the wooden courtyard table in late afternoon golden light, warm glow illuminating the sealed jars of berbere and shiro in front of her",
+      "video_prompt": "Slow gentle pull-back, the mother rests her hands peacefully on the table and looks toward the warm sunset light filtering into the courtyard",
+      "ken_burns": { "mode": "zoom_out", "zoom_end": 1.08 }
+    },
+    {
+      "id": "shot_10",
+      "shot_type": "closeup",
+      "duration_sec": 7.0,
+      "seed": 1010,
+      "uses_character": false,
+      "reason": "End on a quiet visual motif—her hands resting beside the finished jar ties the title back to the final spoken line.",
+      "narration_am": "የእናት እጅ ጣዕም ብቻ አይደለም፤ ከትውልድ ወደ ትውልድ የሚተላለፍ ትዝታ ነው።",
+      "subtitle_en": [
+        "A mother's hands give more than taste;",
+        "they pass memory across generations."
+      ],
+      "image_prompt": "Poetic close-up centered on a single glass jar of deep red berbere and a small bowl of golden shiro resting on a rustic wooden table in warm sunset light, the mother's hand resting softly beside the jar, serene shallow depth of field",
+      "video_prompt": "Very slow pull-back with soft golden dust motes drifting across the warm beam of evening light, peaceful stillness",
+      "ken_burns": { "mode": "zoom_out", "zoom_end": 1.06 }
     }
   ],
-  "music": {
-    "caption": "Gentle Ethiopian-inspired ambient score, warm strings and soft masenqo, slow tempo, nostalgic and tender, no vocals, cinematic",
-    "duration": 60,
-    "tempo": 72,
-    "key": "D major",
-    "instrumental": true
-  },
-  "assembly": {
-    "loudnessTarget": -14,
-    "truePeak": -1,
-    "endCardText": "Made with AI",
-    "endCardSeconds": 3
+  "end_card": {
+    "duration_sec": 3.0,
+    "title": "የእናት እጅ — A Mother's Hands",
+    "ai_disclosure": "Made with AI · Gemini 3.8 Flash · FLUX.2 klein · Wan 2.2 · ACE-Step 1.5",
+    "background_hex": "#1B120E",
+    "text_hex": "#F5EAD8"
   }
 }

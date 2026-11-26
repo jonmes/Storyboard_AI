@@ -29,9 +29,9 @@ def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None, force: b
             console.print(f"[yellow]skip[/yellow] {shot.id}: no keyframe")
             continue
         out = SHOTS_DIR / f"{shot.id}.mp4"
-        dur = shot.motion.duration or 5.0
-        params = {"backend": backend.name, "motion": shot.motion.prompt, "duration": dur}
-        h = hash_inputs({"keyframe": str(kf), "motion": shot.motion.prompt, "duration": dur,
+        dur = shot.duration_sec
+        params = {"backend": backend.name, "motion": shot.video_prompt, "duration": dur}
+        h = hash_inputs({"keyframe": str(kf), "motion": shot.video_prompt, "duration": dur,
                         "backend": backend.name})
         if (not force) and is_cached(out, h):
             console.print(f"[cyan]cached[/cyan] {shot.id}")
@@ -39,7 +39,7 @@ def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None, force: b
         t0 = time.time()
         try:
             with timed_call("shots", shot.id, backend.name, params, str(out)):
-                backend.generate(kf, shot.motion.prompt, dur, out)
+                backend.generate(kf, shot.video_prompt, dur, out)
             write_meta(out, h, {"stage": "shots", "backend": backend.name})
             console.print(f"[green]ok[/green] {shot.id} ({time.time()-t0:.1f}s) via {backend.name}")
         except Exception as exc:  # noqa: BLE001

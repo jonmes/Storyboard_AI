@@ -158,17 +158,24 @@ def _edge_tts_to_wav(text: str, out_wav: Path):
 
 def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None,
         force: bool = False, tts_provider: Optional[str] = None):
+    global MODEL_GEMINI_FLASH
     if sb is None:
         sb = load_and_validate()
+    if getattr(sb, "narration_config", None) and sb.narration_config.model:
+        MODEL_GEMINI_FLASH = sb.narration_config.model
     NARRATION_DIR.mkdir(parents=True, exist_ok=True)
     chain = _provider_chain(tts_provider)
+
+    nc = getattr(sb, "narration_config", None)
+    default_voice = nc.voice_name if nc else "Kore"
+    default_style = nc.style_instruction if nc else ""
 
     for shot in sb.shots:
         if shot_id and shot.id != shot_id:
             continue
-        text = shot.narration.text
-        voice = shot.narration.voice or "default"
-        style = shot.narration.style or ""
+        text = shot.narration_am
+        voice = default_voice
+        style = default_style
         success = False
 
         for provider in chain:

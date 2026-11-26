@@ -22,8 +22,8 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
     MUSIC_DIR.mkdir(parents=True, exist_ok=True)
     backend = get_music_backend()
     out = MUSIC_DIR / "score.wav"
-    params = {"caption": sb.music.caption, "duration": sb.music.duration,
-              "tempo": sb.music.tempo, "key": sb.music.key, "backend": backend.name}
+    params = {"caption": sb.music.caption, "duration": sb.music.duration_sec,
+              "tempo": sb.music.bpm, "key": sb.music.key, "backend": backend.name}
     h = hash_inputs(params)
     if (not force) and is_cached(out, h):
         console.print("[cyan]cached[/cyan] score")
@@ -31,8 +31,8 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
     t0 = time.time()
     try:
         with timed_call("music", None, backend.name, params, str(out)):
-            backend.generate(sb.music.caption, sb.music.duration, out,
-                             tempo=sb.music.tempo, key=sb.music.key, lyrics=sb.music.lyrics)
+            backend.generate(sb.music.caption, sb.music.duration_sec, out,
+                             tempo=sb.music.bpm, key=sb.music.key, lyrics=None)
         write_meta(out, h, {"stage": "music", "backend": backend.name})
         console.print(f"[green]ok[/green] score ({time.time()-t0:.1f}s) via {backend.name}")
     except Exception as exc:  # noqa: BLE001

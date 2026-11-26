@@ -52,27 +52,27 @@ def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None, force: b
     if sb is None:
         sb = load_and_validate()
     KEYFRAMES_DIR.mkdir(parents=True, exist_ok=True)
-    style = sb.styleBlock
-    char_desc = sb.characterSheet.description if sb.characterSheet else ""
+    style = sb.style_block
+    char_desc = sb.character_ref.description if sb.character_ref else ""
     for shot in sb.shots:
         if shot_id and shot.id != shot_id:
             continue
         out = KEYFRAMES_DIR / f"{shot.id}.png"
-        params = {"model": MODEL, "seed": shot.keyframe.seed}
-        h = hash_inputs({"prompt": shot.keyframe.prompt, "style": style, "char": char_desc,
-                        "refs": shot.keyframe.referenceImages, "seed": shot.keyframe.seed})
+        params = {"model": MODEL, "seed": shot.seed}
+        h = hash_inputs({"prompt": shot.image_prompt, "style": style,
+                        "char": char_desc if shot.uses_character else "", "seed": shot.seed})
         if (not force) and is_cached(out, h):
             console.print(f"[cyan]cached[/cyan] {shot.id}")
             continue
-        full_prompt = f"{shot.keyframe.prompt}. Style: {style}. Character: {char_desc}."
-        if shot.keyframe.negative:
-            full_prompt += f" Avoid: {shot.keyframe.negative}."
+        full_prompt = f"{shot.image_prompt}. Style: {style}."
+        if shot.uses_character and char_desc:
+            full_prompt += f" Character: {char_desc}."
         t0 = time.time()
         try:
             with timed_call("keyframes", shot.id, MODEL, params, str(out)):
-                data = _flux(full_prompt, shot.keyframe.seed)
+                data = _flux(full_prompt, shot.seed)
                 out.write_bytes(data)
-            write_meta(out, h, {"stage": "keyframes", "model": MODEL, "seed": shot.keyframe.seed})
+            write_meta(out, h, {"stage": "keyframes", "model": MODEL, "seed": shot.seed})
             console.print(f"[green]ok[/green] {shot.id} ({time.time()-t0:.1f}s)")
         except Exception as exc:  # noqa: BLE001
             console.print(f"[red]fail[/red] {shot.id}: {exc}")

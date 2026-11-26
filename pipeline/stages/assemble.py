@@ -46,16 +46,19 @@ def _kenburns_clip(kf: Path, out: Path, w: int, h: int, dur: float):
           "-t", str(dur), "-c:v", "libx264", "-r", "24", "-an", str(out)])
 
 
-def _make_endcard_png(path: Path, text: str, w: int, h: int):
+def _make_endcard_png(path: Path, title: str, disclosure: str, bg_hex: str, text_hex: str, w: int, h: int):
     from PIL import Image, ImageDraw, ImageFont
 
-    img = Image.new("RGB", (w, h), "black")
+    img = Image.new("RGB", (w, h), bg_hex)
     draw = ImageDraw.Draw(img)
     try:
         font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 48)
+        small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 28)
     except Exception:  # noqa: BLE001
         font = ImageFont.load_default()
-    draw.text((w // 2, h // 2), text, fill="white", font=font, anchor="mm")
+        small = font
+    draw.text((w // 2, h // 2 - 40), title, fill=text_hex, font=font, anchor="mm")
+    draw.text((w // 2, h // 2 + 40), disclosure, fill=text_hex, font=small, anchor="mm")
     img.save(path)
 
 
@@ -88,21 +91,22 @@ def _build_narration(shots, tmp: Path, total_dur: float) -> Path:
         else:
             sil = tmp / f"{shot.id}_silence.wav"
             _run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
-                  "-t", str(shot.duration), str(sil)])
+                  "-t", str(shot.duration_sec), str(sil)])
             wavs.append(sil)
         delays.append(int(cum * 1000))
-        cum += shot.duration
+        cum += shot.duration_sec
     # Build filter complex
     parts = []
     for i, w in enumerate(wavs):
         parts.append(f"[{i}:a]adelay={delays[i]}|{delays[i]}[a{i}]")
     mix = "".join(f"[a{i}]" for i in range(len(wavs)))
     parts.append(f"{mix}amix=inputs={len(wavs)}:duration=longest:dropout_transition=0[narr]")
+    parts.append("[narr]apad[narrp]")
     fc = ";".join(parts)
     cmd = ["ffmpeg", "-y"]
     for w in wavs:
         cmd += ["-i", str(w)]
-    cmd += ["-filter_complex", fc, "-map", "[narr]", "-t", str(total_dur), str(out)]
+    cmd += ["-filter_complex", fc, "-map", "[narrp]", "-t", str(total_dur), str(out)]
     _run(cmd)
     return out
 
@@ -130,9 +134,9 @@ def _write_srt(shots, path: Path):
     lines = []
     cum = 0.0
     for i, shot in enumerate(shots, 1):
-        text = shot.subtitle or shot.narration.text
+        text = "\n".join(shot.subtitle_en) if getattr(shot, "subtitle_en", None) else shot.narration_am
         start = cum
-        end = cum + shot.duration
+        end = cum + shot.duration_sec
         lines.append(f"{i}\n{fmt(start)} --> {fmt(end)}\n{text}\n")
         cum = end
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -142,7 +146,7 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
     if sb is None:
         sb = load_and_validate()
     FINAL_DIR.mkdir(parents=True, exist_ok=True)
-    total_dur = sum(s.duration for s in sb.shots) + sb.assembly.endCardSeconds
+    total_dur = sum(s.duration_sec for s in sb.shots) + sb.end_card.duration_sec
 
     h = hash_inputs({"storyboard": sb.model_dump(), "ratios": list(RATIOS.keys())})
     # We produce two files; cache check on a marker
@@ -162,18 +166,18 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
             shot_clip = SHOTS_DIR / f"{shot.id}.mp4"
             kf = KEYFRAMES_DIR / f"{shot.id}.png"
             if shot_clip.exists():
-                _normalize_clip(shot_clip, out_clip, w, hpx, shot.duration)
+                _normalize_clip(shot_clip, out_clip, w, hpx, shot.duration_sec)
             elif kf.exists():
-                _kenburns_clip(kf, out_clip, w, hpx, shot.duration)
+                _kenburns_clip(kf, out_clip, w, hpx, shot.duration_sec)
             else:
                 console.print(f"[yellow]missing material for {shot.id}[/yellow]")
                 continue
             clips.append(out_clip)
         # end card
         ec_png = tmp / "endcard.png"
-        _make_endcard_png(ec_png, sb.assembly.endCardText, w, hpx)
+        _make_endcard_png(ec_png, sb.end_card.title, sb.end_card.ai_disclosure, sb.end_card.background_hex, sb.end_card.text_hex, w, hpx)
         ec_clip = tmp / "endcard.mp4"
-        _make_endcard_clip(ec_png, ec_clip, sb.assembly.endCardSeconds)
+        _make_endcard_clip(ec_png, ec_clip, sb.end_card.duration_sec)
         clips.append(ec_clip)
         picture = tmp / "picture.mp4"
         _concat_clips(clips, picture)
