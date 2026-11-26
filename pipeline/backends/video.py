@@ -28,15 +28,15 @@ class KenBurnsBackend:
                 ze = ken_burns.get("zoom_end")
             if ze is not None:
                 zoom_end = float(ze)
+        # Keep zoom calm and smooth
+        zoom_end = min(zoom_end, 1.05)
         frames = max(2, int(duration * 24))
-        # zoom expression over frames
+        # Smooth, constant-rate zoom (calm)
         if mode == "zoom_out":
             z = f"{zoom_end}-( {zoom_end}-1)*on/{frames-1}"
-        elif mode == "zoom_in":
-            z = f"1+({zoom_end}-1)*on/{frames-1}"
         else:
             z = f"1+({zoom_end}-1)*on/{frames-1}"
-        # pan offsets
+        # pan offsets (smooth linear)
         if mode == "pan_right":
             x = f"(iw-iw/zoom)*on/{frames-1}"
             y = "ih/2-(ih/zoom/2)"
@@ -46,11 +46,14 @@ class KenBurnsBackend:
         elif mode == "pan_up":
             x = "iw/2-(iw/zoom/2)"
             y = f"(ih-ih/zoom)*(1-on/{frames-1})"
+        elif mode == "pan_down":
+            x = "iw/2-(iw/zoom/2)"
+            y = f"(ih-ih/zoom)*on/{frames-1}"
         else:
             x = "iw/2-(iw/zoom/2)"
             y = "ih/2-(ih/zoom/2)"
         return (f"zoompan=z='{z}':x='{x}':y='{y}':d=1:s={w}x{h}:fps=24,"
-                f"scale={w}:{h},format=yuv420p")
+                f"scale={w}:{h}:flags=lanczos,format=yuv420p")
 
     def generate(self, keyframe: Path, motion_prompt: str, duration: float, out: Path,
                  ken_burns: Optional[Any] = None) -> Path:
