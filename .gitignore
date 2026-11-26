@@ -1,6 +1,5 @@
 .env
 outputs/
-runs.jsonl
 __pycache__/
 *.pyc
 .venv/
