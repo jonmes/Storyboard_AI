@@ -46,12 +46,9 @@ def _normalize_clip(src: Path, out: Path, w: int, h: int, dur: float):
           "-r", "24", "-t", str(dur), "-c:v", "libx264", "-an", str(out)])
 
 
-def _kenburns_clip(kf: Path, out: Path, w: int, h: int, dur: float):
-    vf = (f"zoompan=z='min(zoom+0.0015,1.12)':x='iw/2-(iw/zoom/2)':"
-          f"y='ih/2-(ih/zoom/2)':d=1:s={w}x{h}:fps=24,"
-          f"scale={w}:{h},format=yuv420p")
-    _run(["ffmpeg", "-y", "-loop", "1", "-i", str(kf), "-vf", vf,
-          "-t", str(dur), "-c:v", "libx264", "-r", "24", "-an", str(out)])
+def _still_clip(kf: Path, out: Path, w: int, h: int, dur: float):
+    _run(["ffmpeg", "-y", "-loop", "1", "-i", str(kf), "-vf", _scale_filter(w, h),
+          "-t", str(dur), "-c:v", "libx264", "-tune", "stillimage", "-r", "24", "-an", str(out)])
 
 
 def _make_endcard_png(path: Path, title: str, disclosure: str, bg_hex: str, text_hex: str, w: int, h: int):
@@ -199,7 +196,7 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
             if shot_clip.exists():
                 _normalize_clip(shot_clip, out_clip, w, hpx, dur)
             elif kf.exists():
-                _kenburns_clip(kf, out_clip, w, hpx, dur)
+                _still_clip(kf, out_clip, w, hpx, dur)
             else:
                 console.print(f"[yellow]missing material for {shot.id}[/yellow]")
                 continue
@@ -221,7 +218,7 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
         mixed = tmp / "mixed.wav"
         if score is not None:
             fc = ("[1:a][0:a]sidechaincompress=threshold=0.02:ratio=6:attack=300:release=1500[ducked];"
-                  "[0:a][ducked]amix=inputs=2:duration=first:dropout_transition=0[mix];"
+                  "[0:a][ducked]amix=inputs=2:duration=first:dropout_transition=0:weights=1 0.3[mix];"
                   "[mix]loudnorm=I=-14:TP=-1:LRA=11[out]")
             cmd = ["ffmpeg", "-y", "-i", str(narration), "-i", str(score),
                    "-filter_complex", fc, "-map", "[out]", str(mixed)]

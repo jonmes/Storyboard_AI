@@ -8,12 +8,19 @@ from rich.console import Console
 
 from ..backends.music import get_music_backend
 from ..common.cache import hash_inputs, is_cached, write_meta
-from ..common.config import MUSIC_DIR
+from ..common.config import MUSIC_DIR, NARRATION_DIR
 from ..common.logging import timed_call
 from ..common.schema import load_and_validate
 from ..common.types import Storyboard
 
 console = Console()
+
+
+def _film_duration(sb: Storyboard) -> float:
+    """Full film length (shots stretched to narration + end card) so music never cuts out."""
+    from .assemble import _audio_duration
+    shots = sum(max(s.duration_sec, _audio_duration(NARRATION_DIR / f"{s.id}.wav")) for s in sb.shots)
+    return round(shots + sb.end_card.duration_sec, 2)
 
 
 def run(sb: Optional[Storyboard] = None, force: bool = False):
@@ -22,7 +29,8 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
     MUSIC_DIR.mkdir(parents=True, exist_ok=True)
     backend = get_music_backend()
     out = MUSIC_DIR / "score.wav"
-    params = {"caption": sb.music.caption, "duration": sb.music.duration_sec,
+    duration = max(sb.music.duration_sec, _film_duration(sb))
+    params = {"caption": sb.music.caption, "duration": duration,
               "tempo": sb.music.bpm, "key": sb.music.key, "backend": backend.name}
     h = hash_inputs(params)
     if (not force) and is_cached(out, h):
@@ -31,7 +39,7 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
     t0 = time.time()
     try:
         with timed_call("music", None, backend.name, params, str(out)):
-            backend.generate(sb.music.caption, sb.music.duration_sec, out,
+            backend.generate(sb.music.caption, duration, out,
                              tempo=sb.music.bpm, key=sb.music.key, lyrics=None)
         write_meta(out, h, {"stage": "music", "backend": backend.name})
         console.print(f"[green]ok[/green] score ({time.time()-t0:.1f}s) via {backend.name}")

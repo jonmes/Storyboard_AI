@@ -25,6 +25,18 @@ class SilentFallbackBackend:
         return out
 
 
+class ClassicalSynthBackend:
+    """Local fallback: soft piano + strings classical underscore (no network)."""
+    name = "classical-synth"
+
+    def __init__(self, seed: int = 8801):
+        self.seed = seed
+
+    def generate(self, caption, duration, out, tempo=None, key=None, lyrics=None):
+        from .classical import render
+        return render(duration, Path(out), tempo=tempo, key=key, seed=self.seed)
+
+
 class HttpAceStepBackend:
     name = "acestep-http"
 
@@ -46,4 +58,4 @@ class HttpAceStepBackend:
 def get_music_backend():
     if ACESTEP_ENDPOINT:
         return HttpAceStepBackend(ACESTEP_ENDPOINT, ACESTEP_API_TOKEN)
-    return SilentFallbackBackend()
+    return ClassicalSynthBackend()

@@ -24,6 +24,7 @@
   "music": {
     "model": "ace-step-1.5",
     "seed": 8801,
+    "volume": 0.2,
     "duration_sec": 78,
     "bpm": 72,
     "key": "D minor",
