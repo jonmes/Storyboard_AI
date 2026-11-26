@@ -39,11 +39,13 @@ def _provider_chain(provider: Optional[str]) -> list[str]:
     p = (provider or ENV_TTS_PROVIDER or "auto").strip().lower()
     if p == "auto":
         # gemini-3.8-flash-tts RPD exhausted until tomorrow; start on lite
-        return ["gemini-lite", "edge"]
+        return ["gemini-lite", "gtts"]
     if p in ("gemini", "gemini-full", "flash"):
-        return ["gemini", "gemini-lite", "edge"]
+        return ["gemini", "gemini-lite", "gtts"]
     if p in ("gemini-lite", "lite"):
-        return ["gemini-lite", "edge"]
+        return ["gemini-lite", "gtts"]
+    if p == "gtts":
+        return ["gtts"]
     if p == "edge":
         return ["edge"]
     # allow comma-separated explicit list
@@ -57,6 +59,8 @@ def _provider_model(provider: str) -> str:
         return MODEL_GEMINI_LITE
     if provider == "edge":
         return f"edge-tts:{os.getenv('EDGE_TTS_VOICE', EDGE_TTS_VOICE)}"
+    if provider == "gtts":
+        return "gtts:am"
     return provider
 
 
@@ -91,9 +95,9 @@ def _gemini_tts(model: str, text: str, voice: str, style: str) -> bytes:
 
     client = genai.Client(api_key=GEMINI_API_KEY, http_options={"api_version": "v1beta"})
 
+    # Style is intentionally NOT embedded in the transcript (it would be spoken aloud).
+    # Gemini TTS ignores it here; speech_metadata is unsupported on this endpoint.
     prompt_text = text
-    if style:
-        prompt_text = f"Say {style}: {text}"
 
     speech_cfg = None
     if voice and voice not in ("default", ""):
@@ -156,6 +160,20 @@ def _edge_tts_to_wav(text: str, out_wav: Path):
         mp3.unlink()
 
 
+def _gtts_to_wav(text: str, out_wav: Path):
+    from gtts import gTTS
+
+    mp3 = out_wav.with_suffix(".mp3")
+    tts = gTTS(text=text, lang="am")
+    tts.save(str(mp3))
+    subprocess.run(
+        ["ffmpeg", "-y", "-i", str(mp3), "-ar", "24000", "-ac", "1", str(out_wav)],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    if mp3.exists():
+        mp3.unlink()
+
+
 def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None,
         force: bool = False, tts_provider: Optional[str] = None):
     global MODEL_GEMINI_FLASH
@@ -203,6 +221,8 @@ def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None,
             try:
                 if provider == "edge":
                     _edge_tts_to_wav(text, cached_path)
+                elif provider == "gtts":
+                    _gtts_to_wav(text, cached_path)
                 else:
                     model = model_label
                     data = _gemini_tts(model, text, voice, style)

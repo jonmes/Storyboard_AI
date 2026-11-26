@@ -29,6 +29,14 @@ def _run(cmd: List[str], check: bool = True):
     return subprocess.run(cmd, check=check, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
 
+def _audio_duration(path: Path) -> float:
+    try:
+        with wave.open(str(path)) as w:
+            return w.getnframes() / w.getframerate()
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
 def _scale_filter(w: int, h: int) -> str:
     return f"scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,format=yuv420p"
 
@@ -77,6 +85,27 @@ def _concat_clips(clips: List[Path], out: Path):
           "-c", "copy", str(out)])
 
 
+def _concat_clips_xfade(clips: List[Path], durations: List[float], out: Path, fade: float = 0.5):
+    if len(clips) == 1:
+        _run(["ffmpeg", "-y", "-i", str(clips[0]), "-c", "copy", str(out)])
+        return
+    # Build filter_complex with xfade chain
+    cmd = ["ffmpeg", "-y"]
+    for c in clips:
+        cmd += ["-i", str(c)]
+    parts = []
+    prev = "0:v"
+    offset = durations[0] - fade
+    for i in range(1, len(clips)):
+        label = f"v{i}"
+        parts.append(f"[{prev}][{i}:v]xfade=transition=fade:duration={fade}:offset={offset:.3f}[{label}]")
+        prev = label
+        offset += durations[i] - fade
+    fc = ";".join(parts)
+    cmd += ["-filter_complex", fc, "-map", f"[{prev}]", "-c:v", "libx264", "-r", "24", str(out)]
+    _run(cmd)
+
+
 def _build_narration(shots, tmp: Path, total_dur: float) -> Path:
     out = tmp / "narration.wav"
     wavs = []
@@ -91,10 +120,10 @@ def _build_narration(shots, tmp: Path, total_dur: float) -> Path:
         else:
             sil = tmp / f"{shot.id}_silence.wav"
             _run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
-                  "-t", str(shot.duration_sec), str(sil)])
+                  "-t", str(max(shot.duration_sec, _audio_duration(NARRATION_DIR / f"{shot.id}.wav"))), str(sil)])
             wavs.append(sil)
         delays.append(int(cum * 1000))
-        cum += shot.duration_sec
+        cum += max(shot.duration_sec, _audio_duration(NARRATION_DIR / f"{shot.id}.wav"))
     # Build filter complex
     parts = []
     for i, w in enumerate(wavs):
@@ -136,7 +165,7 @@ def _write_srt(shots, path: Path):
     for i, shot in enumerate(shots, 1):
         text = "\n".join(shot.subtitle_en) if getattr(shot, "subtitle_en", None) else shot.narration_am
         start = cum
-        end = cum + shot.duration_sec
+        end = cum + max(shot.duration_sec, _audio_duration(NARRATION_DIR / f"{shot.id}.wav"))
         lines.append(f"{i}\n{fmt(start)} --> {fmt(end)}\n{text}\n")
         cum = end
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -146,7 +175,7 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
     if sb is None:
         sb = load_and_validate()
     FINAL_DIR.mkdir(parents=True, exist_ok=True)
-    total_dur = sum(s.duration_sec for s in sb.shots) + sb.end_card.duration_sec
+    total_dur = sum(max(s.duration_sec, _audio_duration(NARRATION_DIR / f"{s.id}.wav")) for s in sb.shots) + sb.end_card.duration_sec
 
     h = hash_inputs({"storyboard": sb.model_dump(), "ratios": list(RATIOS.keys())})
     # We produce two files; cache check on a marker
@@ -165,10 +194,12 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
             out_clip = tmp / f"{shot.id}.mp4"
             shot_clip = SHOTS_DIR / f"{shot.id}.mp4"
             kf = KEYFRAMES_DIR / f"{shot.id}.png"
+            narr_p = NARRATION_DIR / f"{shot.id}.wav"
+            dur = max(shot.duration_sec, _audio_duration(narr_p))
             if shot_clip.exists():
-                _normalize_clip(shot_clip, out_clip, w, hpx, shot.duration_sec)
+                _normalize_clip(shot_clip, out_clip, w, hpx, dur)
             elif kf.exists():
-                _kenburns_clip(kf, out_clip, w, hpx, shot.duration_sec)
+                _kenburns_clip(kf, out_clip, w, hpx, dur)
             else:
                 console.print(f"[yellow]missing material for {shot.id}[/yellow]")
                 continue
@@ -180,7 +211,11 @@ def run(sb: Optional[Storyboard] = None, force: bool = False):
         _make_endcard_clip(ec_png, ec_clip, sb.end_card.duration_sec)
         clips.append(ec_clip)
         picture = tmp / "picture.mp4"
-        _concat_clips(clips, picture)
+        durations = [max(sh.duration_sec, _audio_duration(NARRATION_DIR / f"{sh.id}.wav")) for sh in sb.shots] + [sb.end_card.duration_sec]
+        try:
+            _concat_clips_xfade(clips, durations, picture, fade=0.5)
+        except Exception:  # noqa: BLE001
+            _concat_clips(clips, picture)
 
         # 2. narration + score
         narration = _build_narration(sb.shots, tmp, total_dur)

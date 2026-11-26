@@ -3,7 +3,7 @@
     "title_am": "የእናት እጅ",
     "title_en": "A Mother's Hands",
     "language": "am-ET",
-    "target_duration_sec": 75,
+    "target_duration_sec": 90.02,
     "fps": 24,
     "audience": "Ethiopian families and diaspora relatives watching on phones (9:16) and YouTube (16:9)",
     "intent": "Make viewers feel the quiet patience and love preserved in a family's everyday spice preparation",
@@ -54,7 +54,7 @@
     {
       "id": "shot_01",
       "shot_type": "establishing_wide",
-      "duration_sec": 7.0,
+      "duration_sec": 9.82,
       "seed": 1001,
       "uses_character": false,
       "reason": "Establish the place (a quiet Addis courtyard at dawn) and invite the viewer into the sensory world before introducing the character.",
@@ -65,12 +65,15 @@
       ],
       "image_prompt": "Quiet traditional Addis Ababa family courtyard at sunrise, warm golden light slanting across a clean stone porch, woven sefed baskets filled with dried red chilies and spices centered on a low wooden table, faint morning mist",
       "video_prompt": "Slow gentle push-in toward the courtyard table, soft sunlight shimmering, faint wisps of morning steam rising lazily in the cool air",
-      "ken_burns": { "mode": "zoom_in", "zoom_end": 1.08 }
+      "ken_burns": {
+        "mode": "zoom_in",
+        "zoom_end": 1.08
+      }
     },
     {
       "id": "shot_02",
       "shot_type": "wide",
-      "duration_sec": 7.0,
+      "duration_sec": 9.19,
       "seed": 1002,
       "uses_character": true,
       "reason": "Introduce our single character in her workspace so the audience anchors her posture, clothing, and calm rhythm.",
@@ -81,12 +84,15 @@
       ],
       "image_prompt": "Wide centered shot of the Ethiopian mother in her late 50s in a white netela and deep ochre dress sitting peacefully on a low wooden bench in the sunlit courtyard, surrounded by neat bowls of red chilies, chickpeas, and herbs",
       "video_prompt": "Locked-off camera, the woman gently leans forward and sorts spices in a woven basket, soft morning breeze lightly moving the edge of her white netela",
-      "ken_burns": { "mode": "pan_right", "zoom_end": 1.06 }
+      "ken_burns": {
+        "mode": "pan_right",
+        "zoom_end": 1.06
+      }
     },
     {
       "id": "shot_03",
       "shot_type": "insert_closeup",
-      "duration_sec": 7.0,
+      "duration_sec": 11.06,
       "seed": 1003,
       "uses_character": false,
       "reason": "Ground the story in authentic, recognizable Ethiopian spice textures—visual specificity makes the heritage tangible and avoids face-consistency risk.",
@@ -97,12 +103,15 @@
       ],
       "image_prompt": "Overhead close-up centered on weathered caring hands gently sorting dark korerima pods, fresh green rue leaves, dried ginger roots, and black cumin seeds on a woven grass sefed tray, warm side sunlight",
       "video_prompt": "Fixed overhead camera, fingers slowly sift and turn the spice pods and herbs on the woven tray with calm precision",
-      "ken_burns": { "mode": "zoom_in", "zoom_end": 1.10 }
+      "ken_burns": {
+        "mode": "zoom_in",
+        "zoom_end": 1.1
+      }
     },
     {
       "id": "shot_04",
       "shot_type": "medium",
-      "duration_sec": 7.0,
+      "duration_sec": 7.66,
       "seed": 1004,
       "uses_character": true,
       "reason": "Reveal the theme of inherited wisdom—showing her confident, unmeasured movements reinforces that craft lives in memory, not scales.",
@@ -113,12 +122,15 @@
       ],
       "image_prompt": "Medium centered shot of the Ethiopian mother in her white netela scooping a handful of fragrant spices from a clay bowl into a woven basket, calm focused expression, warm sunlit courtyard wall softly blurred behind her",
       "video_prompt": "Gentle slow dolly-in, the woman slowly lifts a small handful of spices and lets them fall softly into the basket",
-      "ken_burns": { "mode": "zoom_out", "zoom_end": 1.08 }
+      "ken_burns": {
+        "mode": "zoom_out",
+        "zoom_end": 1.08
+      }
     },
     {
       "id": "shot_05",
       "shot_type": "closeup",
-      "duration_sec": 7.0,
+      "duration_sec": 8.06,
       "seed": 1005,
       "uses_character": false,
       "reason": "Create a sensory midpoint beat using heat, motion, and rising aroma smoke to pace the middle of the film.",
@@ -129,12 +141,15 @@
       ],
       "image_prompt": "Close-up centered on a dark clay metade griddle over glowing charcoal, cinnamon sticks, fenugreek, and cumin seeds toasting gently, thin curls of backlit aromatic smoke rising through golden morning sunbeams",
       "video_prompt": "Static camera, delicate ribbons of white aromatic smoke rise slowly through golden rays of light while a wooden spoon gently stirs the toasting spices",
-      "ken_burns": { "mode": "pan_up", "zoom_end": 1.07 }
+      "ken_burns": {
+        "mode": "pan_up",
+        "zoom_end": 1.07
+      }
     },
     {
       "id": "shot_06",
       "shot_type": "medium_closeup",
-      "duration_sec": 8.0,
+      "duration_sec": 9.24,
       "seed": 1006,
       "uses_character": true,
       "reason": "Deliver the emotional heart of the story—her proverb lands strongest when the audience sees her warm expression up close.",
@@ -145,12 +160,15 @@
       ],
       "image_prompt": "Medium close-up centered portrait of the Ethiopian mother in her late 50s wearing her white netela, soft warm smile, golden rim light catching wisps of steam around her shoulders, intimate eye-level framing",
       "video_prompt": "Very slow push-in, the woman blinks gently and her warm smile deepens subtly as soft curls of steam drift past in the warm light",
-      "ken_burns": { "mode": "zoom_in", "zoom_end": 1.07 }
+      "ken_burns": {
+        "mode": "zoom_in",
+        "zoom_end": 1.07
+      }
     },
     {
       "id": "shot_07",
       "shot_type": "insert_closeup",
-      "duration_sec": 7.0,
+      "duration_sec": 8.52,
       "seed": 1007,
       "uses_character": false,
       "reason": "Provide a bold visual climax—the vivid crimson of freshly ground berbere captures the beauty and energy of the finished craft.",
@@ -161,12 +179,15 @@
       ],
       "image_prompt": "Extreme close-up centered on rich deep crimson berbere spice powder heaped in a rustic wooden bowl, a wooden spoon lifting a small mound of glowing red spice catching warm afternoon sunbeams, fine spice dust in the air",
       "video_prompt": "Locked-off macro camera, fine crimson berbere powder falls slowly from a wooden spoon into the mound below, tiny sunlit motes drifting gently",
-      "ken_burns": { "mode": "zoom_out", "zoom_end": 1.08 }
+      "ken_burns": {
+        "mode": "zoom_out",
+        "zoom_end": 1.08
+      }
     },
     {
       "id": "shot_08",
       "shot_type": "closeup",
-      "duration_sec": 7.0,
+      "duration_sec": 7.87,
       "seed": 1008,
       "uses_character": false,
       "reason": "Transition from preparation to preservation—filling the glass jar turns ephemeral work into a gift that travels with her children.",
@@ -177,12 +198,15 @@
       ],
       "image_prompt": "Close-up centered on the mother's hands carefully spooning vibrant red berbere and golden shiro into clean transparent glass jars lined up on a sunlit wooden table, warm amber glow through the glass",
       "video_prompt": "Slow gentle pan across the glass jars as her hand carefully seals a wooden lid onto the center jar",
-      "ken_burns": { "mode": "pan_left", "zoom_end": 1.06 }
+      "ken_burns": {
+        "mode": "pan_left",
+        "zoom_end": 1.06
+      }
     },
     {
       "id": "shot_09",
       "shot_type": "medium_wide",
-      "duration_sec": 8.0,
+      "duration_sec": 8.64,
       "seed": 1009,
       "uses_character": true,
       "reason": "Widen back out as the day softens to sunset, bridging her quiet courtyard to viewers living far from home.",
@@ -193,12 +217,15 @@
       ],
       "image_prompt": "Medium-wide centered shot of the Ethiopian mother standing peacefully by the wooden courtyard table in late afternoon golden light, warm glow illuminating the sealed jars of berbere and shiro in front of her",
       "video_prompt": "Slow gentle pull-back, the mother rests her hands peacefully on the table and looks toward the warm sunset light filtering into the courtyard",
-      "ken_burns": { "mode": "zoom_out", "zoom_end": 1.08 }
+      "ken_burns": {
+        "mode": "zoom_out",
+        "zoom_end": 1.08
+      }
     },
     {
       "id": "shot_10",
       "shot_type": "closeup",
-      "duration_sec": 7.0,
+      "duration_sec": 6.96,
       "seed": 1010,
       "uses_character": false,
       "reason": "End on a quiet visual motif—her hands resting beside the finished jar ties the title back to the final spoken line.",
@@ -209,7 +236,10 @@
       ],
       "image_prompt": "Poetic close-up centered on a single glass jar of deep red berbere and a small bowl of golden shiro resting on a rustic wooden table in warm sunset light, the mother's hand resting softly beside the jar, serene shallow depth of field",
       "video_prompt": "Very slow pull-back with soft golden dust motes drifting across the warm beam of evening light, peaceful stillness",
-      "ken_burns": { "mode": "zoom_out", "zoom_end": 1.06 }
+      "ken_burns": {
+        "mode": "zoom_out",
+        "zoom_end": 1.06
+      }
     }
   ],
   "end_card": {
