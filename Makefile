@@ -15,3 +15,6 @@ test:
 clean:
 	rm -rf outputs/keyframes/* outputs/shots/* outputs/narration/* outputs/music/* outputs/final/*
 	rm -f runs.jsonl
+
+serve:
+	python -m http.server 8080
