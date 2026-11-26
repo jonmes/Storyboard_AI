@@ -24,20 +24,26 @@ console = Console()
 MODEL = "@cf/black-forest-labs/flux-2-klein-4b"  # Cloudflare Workers AI model id (adjust if needed)
 
 
+import base64 as _b64
+
 def _flux(prompt: str, seed: Optional[int]) -> bytes:
     if not (CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN):
         raise RuntimeError("Cloudflare credentials missing; set CLOUDFLARE_ACCOUNT_ID/TOKEN in .env")
     url = f"https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/run/{MODEL}"
     headers = {"Authorization": f"Bearer {CLOUDFLARE_API_TOKEN}"}
-    payload = {"prompt": prompt}
-    if seed is not None:
-        payload["seed"] = seed
 
     def call():
-        r = httpx.post(url, json=payload, headers=headers, timeout=120)
+        # FLUX.2 klein requires multipart/form-data, not JSON
+        files = {"prompt": (None, prompt)}
+        if seed is not None:
+            files["seed"] = (None, str(seed))
+        r = httpx.post(url, files=files, headers=headers, timeout=120)
         r.raise_for_status()
-        # Workers AI returns image bytes directly for image models
-        return r.content
+        data = r.json()
+        if not data.get("success", True):
+            raise RuntimeError(data.get("errors"))
+        b64 = data["result"]["image"]
+        return _b64.b64decode(b64)
 
     return retry(call)
 
