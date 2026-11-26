@@ -1,0 +1,1 @@
+Place character sheet reference images here (e.g. character.png). Gitignored except this file.

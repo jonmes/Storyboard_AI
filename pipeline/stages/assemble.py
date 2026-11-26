@@ -1,0 +1,216 @@
+from __future__ import annotations
+
+import json
+import subprocess
+import wave
+from pathlib import Path
+from typing import List, Optional, Tuple
+
+from rich.console import Console
+
+from ..common.cache import hash_inputs, is_cached, write_meta
+from ..common.config import (
+    FINAL_DIR,
+    KEYFRAMES_DIR,
+    MUSIC_DIR,
+    NARRATION_DIR,
+    SHOTS_DIR,
+)
+from ..common.logging import timed_call
+from ..common.schema import load_and_validate
+from ..common.types import Storyboard
+
+console = Console()
+
+RATIOS = {"9:16": (1080, 1920), "16:9": (1920, 1080)}
+
+
+def _run(cmd: List[str], check: bool = True):
+    return subprocess.run(cmd, check=check, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+
+
+def _scale_filter(w: int, h: int) -> str:
+    return f"scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,format=yuv420p"
+
+
+def _normalize_clip(src: Path, out: Path, w: int, h: int, dur: float):
+    _run(["ffmpeg", "-y", "-i", str(src), "-vf", _scale_filter(w, h),
+          "-r", "24", "-t", str(dur), "-c:v", "libx264", "-an", str(out)])
+
+
+def _kenburns_clip(kf: Path, out: Path, w: int, h: int, dur: float):
+    vf = (f"zoompan=z='min(zoom+0.0015,1.12)':x='iw/2-(iw/zoom/2)':"
+          f"y='ih/2-(ih/zoom/2)':d=1:s={w}x{h}:fps=24,"
+          f"scale={w}:{h},format=yuv420p")
+    _run(["ffmpeg", "-y", "-loop", "1", "-i", str(kf), "-vf", vf,
+          "-t", str(dur), "-c:v", "libx264", "-r", "24", "-an", str(out)])
+
+
+def _make_endcard_png(path: Path, text: str, w: int, h: int):
+    from PIL import Image, ImageDraw, ImageFont
+
+    img = Image.new("RGB", (w, h), "black")
+    draw = ImageDraw.Draw(img)
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 48)
+    except Exception:  # noqa: BLE001
+        font = ImageFont.load_default()
+    draw.text((w // 2, h // 2), text, fill="white", font=font, anchor="mm")
+    img.save(path)
+
+
+def _make_endcard_clip(png: Path, out: Path, dur: float):
+    _run(["ffmpeg", "-y", "-loop", "1", "-i", str(png), "-f", "lavfi",
+          "-i", "anullsrc=r=44100:cl=stereo", "-t", str(dur),
+          "-c:v", "libx264", "-r", "24", "-c:a", "aac", "-shortest", str(out)])
+
+
+def _concat_clips(clips: List[Path], out: Path):
+    lst = out.parent / "concat.txt"
+    with open(lst, "w", encoding="utf-8") as f:
+        for c in clips:
+            f.write(f"file '{c.resolve()}'\n")
+    _run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
+          "-c", "copy", str(out)])
+
+
+def _build_narration(shots, tmp: Path, total_dur: float) -> Path:
+    out = tmp / "narration.wav"
+    wavs = []
+    delays = []
+    cum = 0.0
+    for shot in shots:
+        p = NARRATION_DIR / f"{shot.id}.wav"
+        if p.exists():
+            norm = tmp / f"{shot.id}_n.wav"
+            _run(["ffmpeg", "-y", "-i", str(p), "-ar", "44100", "-ac", "2", str(norm)])
+            wavs.append(norm)
+        else:
+            sil = tmp / f"{shot.id}_silence.wav"
+            _run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+                  "-t", str(shot.duration), str(sil)])
+            wavs.append(sil)
+        delays.append(int(cum * 1000))
+        cum += shot.duration
+    # Build filter complex
+    parts = []
+    for i, w in enumerate(wavs):
+        parts.append(f"[{i}:a]adelay={delays[i]}|{delays[i]}[a{i}]")
+    mix = "".join(f"[a{i}]" for i in range(len(wavs)))
+    parts.append(f"{mix}amix=inputs={len(wavs)}:duration=longest:dropout_transition=0[narr]")
+    fc = ";".join(parts)
+    cmd = ["ffmpeg", "-y"]
+    for w in wavs:
+        cmd += ["-i", str(w)]
+    cmd += ["-filter_complex", fc, "-map", "[narr]", "-t", str(total_dur), str(out)]
+    _run(cmd)
+    return out
+
+
+def _build_score(sb: Storyboard, tmp: Path, total_dur: float) -> Optional[Path]:
+    src = MUSIC_DIR / "score.wav"
+    if not src.exists():
+        return None
+    out = tmp / "score.wav"
+    _run(["ffmpeg", "-y", "-i", str(src), "-af", "aresample=44100", "-ac", "2",
+          "-t", str(total_dur), str(out)])
+    # pad if shorter
+    padded = out.with_name(out.name + ".p.wav")
+    _run(["ffmpeg", "-y", "-i", str(out), "-af", "apad", "-t", str(total_dur), str(padded)])
+    Path(out).unlink(missing_ok=True)
+    padded.rename(out)
+    return out
+
+
+def _write_srt(shots, path: Path):
+    def fmt(t):
+        h = int(t // 3600); m = int((t % 3600) // 60); s = int(t % 60); ms = int((t - int(t)) * 1000)
+        return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+    lines = []
+    cum = 0.0
+    for i, shot in enumerate(shots, 1):
+        text = shot.subtitle or shot.narration.text
+        start = cum
+        end = cum + shot.duration
+        lines.append(f"{i}\n{fmt(start)} --> {fmt(end)}\n{text}\n")
+        cum = end
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def run(sb: Optional[Storyboard] = None, force: bool = False):
+    if sb is None:
+        sb = load_and_validate()
+    FINAL_DIR.mkdir(parents=True, exist_ok=True)
+    total_dur = sum(s.duration for s in sb.shots) + sb.assembly.endCardSeconds
+
+    h = hash_inputs({"storyboard": sb.model_dump(), "ratios": list(RATIOS.keys())})
+    # We produce two files; cache check on a marker
+    marker = FINAL_DIR / "assemble.done"
+    if (not force) and marker.exists() and marker.read_text() == h:
+        console.print("[cyan]cached[/cyan] assembly")
+        return
+
+    for ratio, (w, hpx) in RATIOS.items():
+        console.print(f"[bold]Assembling {ratio} ({w}x{hpx})[/bold]")
+        tmp = FINAL_DIR / f".tmp_{ratio.replace(':', 'x')}"
+        tmp.mkdir(parents=True, exist_ok=True)
+        # 1. normalize shot clips
+        clips: List[Path] = []
+        for shot in sb.shots:
+            out_clip = tmp / f"{shot.id}.mp4"
+            shot_clip = SHOTS_DIR / f"{shot.id}.mp4"
+            kf = KEYFRAMES_DIR / f"{shot.id}.png"
+            if shot_clip.exists():
+                _normalize_clip(shot_clip, out_clip, w, hpx, shot.duration)
+            elif kf.exists():
+                _kenburns_clip(kf, out_clip, w, hpx, shot.duration)
+            else:
+                console.print(f"[yellow]missing material for {shot.id}[/yellow]")
+                continue
+            clips.append(out_clip)
+        # end card
+        ec_png = tmp / "endcard.png"
+        _make_endcard_png(ec_png, sb.assembly.endCardText, w, hpx)
+        ec_clip = tmp / "endcard.mp4"
+        _make_endcard_clip(ec_png, ec_clip, sb.assembly.endCardSeconds)
+        clips.append(ec_clip)
+        picture = tmp / "picture.mp4"
+        _concat_clips(clips, picture)
+
+        # 2. narration + score
+        narration = _build_narration(sb.shots, tmp, total_dur)
+        score = _build_score(sb, tmp, total_dur)
+
+        # 3. mix with ducking + loudnorm
+        mixed = tmp / "mixed.wav"
+        if score is not None:
+            fc = ("[1:a][0:a]sidechaincompress=threshold=0.02:ratio=6:attack=300:release=1500[ducked];"
+                  "[0:a][ducked]amix=inputs=2:duration=first:dropout_transition=0[mix];"
+                  "[mix]loudnorm=I=-14:TP=-1:LRA=11[out]")
+            cmd = ["ffmpeg", "-y", "-i", str(narration), "-i", str(score),
+                   "-filter_complex", fc, "-map", "[out]", str(mixed)]
+        else:
+            cmd = ["ffmpeg", "-y", "-i", str(narration),
+                   "-af", "loudnorm=I=-14:TP=-1:LRA=11", str(mixed)]
+        _run(cmd)
+
+        # 4. subtitles
+        srt = FINAL_DIR / "subtitles.srt"
+        _write_srt(sb.shots, srt)
+
+        # 5. burn subtitles + mux audio
+        out_name = "film_9x16.mp4" if ratio == "9:16" else "film_16x9.mp4"
+        out_path = FINAL_DIR / out_name
+        try:
+            _run(["ffmpeg", "-y", "-i", str(picture), "-i", str(mixed),
+                  "-vf", f"subtitles={srt}", "-c:v", "libx264", "-c:a", "aac",
+                  "-shortest", str(out_path)])
+        except subprocess.CalledProcessError:
+            console.print("[yellow]subtitle burn failed; muxing without burn-in[/yellow]")
+            _run(["ffmpeg", "-y", "-i", str(picture), "-i", str(mixed),
+                  "-c:v", "libx264", "-c:a", "aac", "-shortest", str(out_path)])
+        console.print(f"[green]wrote[/green] {out_path}")
+
+    marker.write_text(h)
+    console.print("[green]assembly complete[/green]")

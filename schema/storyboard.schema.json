@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/storyboard.schema.json",
+  "title": "Storyboard",
+  "type": "object",
+  "required": ["title", "language", "audience", "intent", "styleBlock", "shots", "music", "assembly"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "language": { "type": "string", "enum": ["am", "en", "om", "ti", "so"] },
+    "audience": { "type": "string", "minLength": 1 },
+    "intent": { "type": "string", "minLength": 1 },
+    "styleBlock": { "type": "string", "minLength": 1 },
+    "characterSheet": {
+      "type": "object",
+      "properties": {
+        "description": { "type": "string" },
+        "referenceImage": { "type": "string" }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 14,
+      "items": {
+        "type": "object",
+        "required": ["id", "reason", "duration", "shotType", "keyframe", "motion", "narration"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^shot_[0-9]{2}$" },
+          "reason": { "type": "string", "minLength": 1 },
+          "duration": { "type": "number", "minimum": 3, "maximum": 12 },
+          "shotType": { "type": "string", "enum": ["extreme-wide","wide","medium","medium-close","close-up","extreme-close","insert"] },
+          "keyframe": {
+            "type": "object",
+            "required": ["prompt"],
+            "properties": {
+              "prompt": { "type": "string", "minLength": 1 },
+              "negative": { "type": "string" },
+              "seed": { "type": "integer" },
+              "referenceImages": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "motion": {
+            "type": "object",
+            "required": ["prompt"],
+            "properties": {
+              "prompt": { "type": "string" },
+              "duration": { "type": "number", "minimum": 2, "maximum": 8 }
+            }
+          },
+          "narration": {
+            "type": "object",
+            "required": ["text"],
+            "properties": {
+              "text": { "type": "string", "minLength": 1 },
+              "voice": { "type": "string" },
+              "style": { "type": "string" }
+            }
+          },
+          "subtitle": { "type": "string" }
+        }
+      }
+    },
+    "music": {
+      "type": "object",
+      "required": ["caption", "duration"],
+      "properties": {
+        "caption": { "type": "string", "minLength": 1 },
+        "duration": { "type": "number", "minimum": 30, "maximum": 120 },
+        "tempo": { "type": "integer" },
+        "key": { "type": "string" },
+        "lyrics": { "type": "string" },
+        "instrumental": { "type": "boolean" }
+      }
+    },
+    "assembly": {
+      "type": "object",
+      "properties": {
+        "loudnessTarget": { "type": "number", "default": -14 },
+        "truePeak": { "type": "number", "default": -1 },
+        "endCardText": { "type": "string" },
+        "endCardSeconds": { "type": "number", "default": 3 }
+      }
+    }
+  }
+}
