@@ -14,7 +14,7 @@ from ..common.schema import load_and_validate
 from ..common.types import Storyboard
 
 console = Console()
-MODEL = "gemini-2.5-flash-preview-tts"  # adjust to current Gemini TTS model id
+MODEL = "gemini-3.8-flash-tts"  # Gemini TTS model (free tier)
 
 
 def _tts(text: str, voice: str, style: str, language: str) -> bytes:
@@ -22,22 +22,34 @@ def _tts(text: str, voice: str, style: str, language: str) -> bytes:
         raise RuntimeError("GEMINI_API_KEY missing")
     try:
         from google import genai
+        from google.genai import types
     except ImportError as exc:
         raise RuntimeError("google-genai not installed") from exc
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    client = genai.Client(api_key=GEMINI_API_KEY, http_options={"api_version": "v1beta"})
 
     def call():
-        # Minimal call; actual SDK API may differ by version.
+        prompt_text = text
+        if style:
+            prompt_text = f"Say {style}: {text}"
+        speech_cfg = None
+        if voice and voice not in ("default", ""):
+            speech_cfg = types.SpeechConfig(
+                voice_config=types.VoiceConfig(
+                    prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice)
+                )
+            )
+        config = types.GenerateContentConfig(response_modalities=["AUDIO"])
+        if speech_cfg is not None:
+            config.speech_config = speech_cfg
         resp = client.models.generate_content(
             model=MODEL,
-            contents=text,
-            config={"response_modalities": ["AUDIO"], "speech_config": {"voice_config": {"prebuilt_voice_config": {"voice_name": voice}}}},
+            contents=prompt_text,
+            config=config,
         )
-        # Extract audio bytes (best-effort)
         for cand in getattr(resp, "candidates", []) or []:
-            for part in getattr(cand.content, "parts", []) or []:
-                if getattr(part, "inline_data", None):
-                    return part.inline_data.data
+            for p in getattr(cand.content, "parts", []) or []:
+                if getattr(p, "inline_data", None):
+                    return p.inline_data.data
         raise RuntimeError("no audio in response")
 
     return retry(call)
