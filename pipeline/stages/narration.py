@@ -1,81 +1,260 @@
 from __future__ import annotations
 
+import os
+import shutil
+import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Optional
 
 from rich.console import Console
 
-from ..common.cache import hash_inputs, is_cached, write_meta
-from ..common.config import GEMINI_API_KEY, NARRATION_DIR
-from ..common.logging import timed_call
+from ..common.cache import hash_inputs
+from ..common.config import (
+    EDGE_TTS_VOICE,
+    GEMINI_API_KEY,
+    NARRATION_DIR,
+    TTS_PROVIDER as ENV_TTS_PROVIDER,
+)
+from ..common.logging import log_run
 from ..common.retry import retry
 from ..common.schema import load_and_validate
 from ..common.types import Storyboard
 
 console = Console()
-MODEL = "gemini-3.8-flash-tts"  # Gemini TTS model (free tier)
+
+MODEL_GEMINI_FLASH = "gemini-3.8-flash-tts"
+MODEL_GEMINI_LITE = "gemini-3.8-flash-lite-tts"
+MIN_GEMINI_INTERVAL = 22.0  # seconds, stays under 3 RPM
+
+_LAST_GEMINI_CALL = 0.0
 
 
-def _tts(text: str, voice: str, style: str, language: str) -> bytes:
-    if not GEMINI_API_KEY:
-        raise RuntimeError("GEMINI_API_KEY missing")
+class DailyQuotaExhausted(Exception):
+    pass
+
+
+def _provider_chain(provider: Optional[str]) -> list[str]:
+    p = (provider or ENV_TTS_PROVIDER or "auto").strip().lower()
+    if p == "auto":
+        # gemini-3.8-flash-tts RPD exhausted until tomorrow; start on lite
+        return ["gemini-lite", "edge"]
+    if p in ("gemini", "gemini-full", "flash"):
+        return ["gemini", "gemini-lite", "edge"]
+    if p in ("gemini-lite", "lite"):
+        return ["gemini-lite", "edge"]
+    if p == "edge":
+        return ["edge"]
+    # allow comma-separated explicit list
+    return [x.strip() for x in p.split(",") if x.strip()]
+
+
+def _provider_model(provider: str) -> str:
+    if provider == "gemini":
+        return MODEL_GEMINI_FLASH
+    if provider == "gemini-lite":
+        return MODEL_GEMINI_LITE
+    if provider == "edge":
+        return f"edge-tts:{os.getenv('EDGE_TTS_VOICE', EDGE_TTS_VOICE)}"
+    return provider
+
+
+def _is_daily_429(exc: Exception) -> bool:
+    s = str(exc).lower()
+    return ("perday" in s) or ("per day" in s) or ("daily" in s) or ("perdayperproject" in s)
+
+
+def _is_per_minute_429(exc: Exception) -> bool:
+    s = str(exc).lower()
+    return ("resource_exhausted" in s) or ("429" in s) or ("per minute" in s) or ("perminute" in s)
+
+
+def _pace_gemini():
+    global _LAST_GEMINI_CALL
+    now = time.time()
+    wait = MIN_GEMINI_INTERVAL - (now - _LAST_GEMINI_CALL)
+    if wait > 0:
+        console.print(f"[dim]pacing: sleeping {wait:.1f}s for RPM limit[/dim]")
+        time.sleep(wait)
+
+
+def _gemini_tts(model: str, text: str, voice: str, style: str) -> bytes:
+    global _LAST_GEMINI_CALL
     try:
         from google import genai
         from google.genai import types
     except ImportError as exc:
         raise RuntimeError("google-genai not installed") from exc
+    if not GEMINI_API_KEY:
+        raise RuntimeError("GEMINI_API_KEY missing")
+
     client = genai.Client(api_key=GEMINI_API_KEY, http_options={"api_version": "v1beta"})
 
-    def call():
-        prompt_text = text
-        if style:
-            prompt_text = f"Say {style}: {text}"
-        speech_cfg = None
-        if voice and voice not in ("default", ""):
-            speech_cfg = types.SpeechConfig(
-                voice_config=types.VoiceConfig(
-                    prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice)
-                )
+    prompt_text = text
+    if style:
+        prompt_text = f"Say {style}: {text}"
+
+    speech_cfg = None
+    if voice and voice not in ("default", ""):
+        speech_cfg = types.SpeechConfig(
+            voice_config=types.VoiceConfig(
+                prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice)
             )
-        config = types.GenerateContentConfig(response_modalities=["AUDIO"])
-        if speech_cfg is not None:
-            config.speech_config = speech_cfg
+        )
+
+    config = types.GenerateContentConfig(response_modalities=["AUDIO"])
+    if speech_cfg is not None:
+        config.speech_config = speech_cfg
+
+    def _call_once():
+        global _LAST_GEMINI_CALL
+        _pace_gemini()
+        _LAST_GEMINI_CALL = time.time()
         resp = client.models.generate_content(
-            model=MODEL,
+            model=model,
             contents=prompt_text,
             config=config,
         )
         for cand in getattr(resp, "candidates", []) or []:
-            for p in getattr(cand.content, "parts", []) or []:
-                if getattr(p, "inline_data", None):
-                    return p.inline_data.data
+            for part in getattr(cand.content, "parts", []) or []:
+                if getattr(part, "inline_data", None):
+                    return part.inline_data.data
         raise RuntimeError("no audio in response")
 
-    return retry(call)
+    # per-minute: back off and retry up to 2 times; daily: fail fast
+    last_exc = None
+    for attempt in range(3):
+        try:
+            return _call_once()
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            if _is_daily_429(exc):
+                raise DailyQuotaExhausted(str(exc))
+            if _is_per_minute_429(exc) and attempt < 2:
+                backoff = 30 * (attempt + 1)
+                console.print(f"[yellow]429 per-minute; backing off {backoff}s (attempt {attempt+1}/2)[/yellow]")
+                time.sleep(backoff)
+                continue
+            break
+    assert last_exc is not None
+    raise last_exc
 
 
-def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None, force: bool = False):
+def _edge_tts_to_wav(text: str, out_wav: Path):
+    voice = os.getenv("EDGE_TTS_VOICE", EDGE_TTS_VOICE)
+    mp3 = out_wav.with_suffix(".mp3")
+    subprocess.run(
+        [sys.executable, "-m", "edge_tts", "--voice", voice, "--text", text, "--write-media", str(mp3)],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+    )
+    subprocess.run(
+        ["ffmpeg", "-y", "-i", str(mp3), "-ar", "24000", "-ac", "1", str(out_wav)],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    if mp3.exists():
+        mp3.unlink()
+
+
+def run(sb: Optional[Storyboard] = None, shot_id: Optional[str] = None,
+        force: bool = False, tts_provider: Optional[str] = None):
     if sb is None:
         sb = load_and_validate()
     NARRATION_DIR.mkdir(parents=True, exist_ok=True)
+    chain = _provider_chain(tts_provider)
+
     for shot in sb.shots:
         if shot_id and shot.id != shot_id:
             continue
-        out = NARRATION_DIR / f"{shot.id}.wav"
-        params = {"voice": shot.narration.voice, "style": shot.narration.style, "lang": sb.language}
-        h = hash_inputs({"text": shot.narration.text, "voice": shot.narration.voice,
-                        "style": shot.narration.style, "lang": sb.language})
-        if (not force) and is_cached(out, h):
-            console.print(f"[cyan]cached[/cyan] {shot.id}")
-            continue
-        t0 = time.time()
-        try:
-            with timed_call("narration", shot.id, MODEL, params, str(out)):
-                data = _tts(shot.narration.text, shot.narration.voice or "default",
-                            shot.narration.style, sb.language)
-                out.write_bytes(data)
-            write_meta(out, h, {"stage": "narration", "model": MODEL})
-            console.print(f"[green]ok[/green] {shot.id} ({time.time()-t0:.1f}s)")
-        except Exception as exc:  # noqa: BLE001
-            console.print(f"[red]fail[/red] {shot.id}: {exc}")
+        text = shot.narration.text
+        voice = shot.narration.voice or "default"
+        style = shot.narration.style or ""
+        success = False
+
+        for provider in chain:
+            model_label = _provider_model(provider)
+            cache_key = hash_inputs({
+                "shot_id": shot.id,
+                "text": text,
+                "model": model_label,
+                "voice": voice,
+                "style": style,
+            })
+            cached_path = NARRATION_DIR / f"{shot.id}_{cache_key[:10]}.wav"
+            canonical = NARRATION_DIR / f"{shot.id}.wav"
+
+            # strict cache check: valid non-empty file => skip, no log
+            if (not force) and cached_path.exists() and cached_path.stat().st_size > 0:
+                if (not canonical.exists()) or canonical.stat().st_size == 0:
+                    shutil.copyfile(cached_path, canonical)
+                console.print(f"[cyan]cached[/cyan] {shot.id} ({provider})")
+                success = True
+                break
+
+            t0 = time.time()
+            fallback_reason = None
+            try:
+                if provider == "edge":
+                    _edge_tts_to_wav(text, cached_path)
+                else:
+                    model = model_label
+                    data = _gemini_tts(model, text, voice, style)
+                    cached_path.write_bytes(data)
+
+                if (not canonical.exists()) or canonical.stat().st_size == 0 or force:
+                    shutil.copyfile(cached_path, canonical)
+
+                latency_ms = int((time.time() - t0) * 1000)
+                log_run({
+                    "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "stage": "narration",
+                    "shot": shot.id,
+                    "provider": provider,
+                    "model": model_label,
+                    "voice": voice,
+                    "latency_ms": latency_ms,
+                    "cached": False,
+                    "fallback_reason": fallback_reason,
+                    "status": "ok",
+                    "artifact": str(cached_path),
+                })
+                console.print(f"[green]ok[/green] {shot.id} via {provider} ({latency_ms}ms)")
+                success = True
+                break
+            except DailyQuotaExhausted as exc:
+                fallback_reason = "daily_quota_exhausted"
+                log_run({
+                    "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "stage": "narration",
+                    "shot": shot.id,
+                    "provider": provider,
+                    "model": model_label,
+                    "voice": voice,
+                    "latency_ms": int((time.time() - t0) * 1000),
+                    "cached": False,
+                    "fallback_reason": fallback_reason,
+                    "status": "error",
+                    "error": str(exc)[:300],
+                })
+                console.print(f"[yellow]daily quota exhausted for {provider}; falling back[/yellow]")
+                continue
+            except Exception as exc:  # noqa: BLE001
+                fallback_reason = "error"
+                log_run({
+                    "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "stage": "narration",
+                    "shot": shot.id,
+                    "provider": provider,
+                    "model": model_label,
+                    "voice": voice,
+                    "latency_ms": int((time.time() - t0) * 1000),
+                    "cached": False,
+                    "fallback_reason": fallback_reason,
+                    "status": "error",
+                    "error": repr(exc)[:300],
+                })
+                console.print(f"[red]fail[/red] {shot.id} via {provider}: {exc}")
+                continue
+
+        if not success:
+            console.print(f"[red]all providers failed for {shot.id}[/red]")

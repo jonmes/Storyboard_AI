@@ -44,9 +44,10 @@ def shots(storyboard: Optional[Path] = typer.Option(None, "--storyboard"),
 @app.command()
 def narration(storyboard: Optional[Path] = typer.Option(None, "--storyboard"),
               shot: Optional[str] = typer.Option(None, "--shot"),
-              force: bool = typer.Option(False, "--force")):
+              force: bool = typer.Option(False, "--force"),
+              tts_provider: Optional[str] = typer.Option(None, "--tts-provider")):
     sb = _sb(storyboard)
-    narration_mod.run(sb, shot_id=shot, force=force)
+    narration_mod.run(sb, shot_id=shot, force=force, tts_provider=tts_provider)
 
 
 @app.command()
@@ -66,9 +67,10 @@ def assemble(storyboard: Optional[Path] = typer.Option(None, "--storyboard"),
 @app.command()
 def all(storyboard: Optional[Path] = typer.Option(None, "--storyboard"),
         shot: Optional[str] = typer.Option(None, "--shot"),
-        force: bool = typer.Option(False, "--force")):
+        force: bool = typer.Option(False, "--force"),
+        tts_provider: Optional[str] = typer.Option(None, "--tts-provider")):
     sb = validate_mod.run(storyboard)
-    narration_mod.run(sb, shot_id=shot, force=force)
+    narration_mod.run(sb, shot_id=shot, force=force, tts_provider=tts_provider)
     keyframes_mod.run(sb, shot_id=shot, force=force)
     shots_mod.run(sb, shot_id=shot, force=force)
     music_mod.run(sb, force=force)
